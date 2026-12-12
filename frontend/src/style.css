@@ -410,3 +410,75 @@ summary:focus-visible {
 .dashboard-card.dashboard-vehicles:has(.dashboard-vehicle-list-scrollable) {
   padding-right: 4px;
 }
+
+.mechanic-dashboard button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.mechanic-dashboard button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.mechanic-dashboard :is(button, input, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.mechanic-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+}
+
+.mechanic-detail-grid h2 {
+    margin: 0 0 1rem;
+    font-size: 1.2rem;
+    letter-spacing: -0.025em;
+}
+
+.mechanic-form {
+    margin-top: 1.25rem;
+}
+
+.mechanic-form fieldset {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.mechanic-form label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.mechanic-form :is(input, textarea) {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+.mechanic-form textarea {
+    resize: vertical;
+}
+
+.mechanic-form button {
+    justify-self: start;
+}
+
+@media (max-width: 760px) {
+    .mechanic-dashboard .dashboard-header { flex-wrap: wrap; }
+    .mechanic-detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
