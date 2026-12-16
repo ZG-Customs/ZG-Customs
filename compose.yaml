@@ -48,6 +48,10 @@ services:
       OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
       OIDC_PUBLIC_URL: ${OIDC_PUBLIC_URL:-}
       OIDC_SECURE_COOKIE: ${OIDC_SECURE_COOKIE:-true}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
+      RESEND_ENABLED: ${RESEND_ENABLED:-false}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_ADDRESS: ${RESEND_FROM_ADDRESS:-}
     depends_on:
       postgres:
         condition: service_healthy
