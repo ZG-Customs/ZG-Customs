@@ -8,16 +8,19 @@ export type Account = {
     status: "UNREGISTERED" | "PENDING" | "ACTIVE" | "DEACTIVATED";
     workshopId: number | null;
     contactEmail: string | null;
+    name: string | null;
+    contactDetails: string | null;
+    specializations: string | null;
 };
 export type RequestRow = { id: number; name: string; status: string };
 
-export async function read<T>(path: string): Promise<T> {
-    const response = await fetch(path);
+export async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
+    const response = await fetch(path, { signal });
     if (!response.ok) throw new Error(String(response.status));
     return response.json() as Promise<T>;
 }
 
-async function write(path: string, body?: object, method = "POST") {
+export async function write(path: string, body?: object, method = "POST") {
     const csrf = await read<{ headerName: string; token: string }>("/api/auth/csrf");
     const response = await fetch(path, {
         method,
@@ -147,6 +150,9 @@ export function WorkshopAccount({
         setAccount(current);
         if (role === "OWNER" && current?.role === "OWNER" && current.status === "ACTIVE") {
             window.location.replace("/dashboard/owner");
+        }
+        if (role === "MECHANIC" && current?.role === "MECHANIC" && current.status === "ACTIVE") {
+            window.location.replace("/dashboard/mechanic");
         }
     }
 
