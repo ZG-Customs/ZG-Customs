@@ -32,3 +32,19 @@ management:
       group:
         readiness:
           include: readinessState,db
+zgcustoms:
+  stripe:
+    enabled: ${STRIPE_ENABLED:false}
+    secret-key: ${STRIPE_SECRET_KEY:}
+    webhook-secret: ${STRIPE_WEBHOOK_SECRET:}
+    price-id: ${STRIPE_PRICE_ID:}
+    plan-amount: ${STRIPE_PLAN_AMOUNT:49.00}
+    plan-currency: ${STRIPE_PLAN_CURRENCY:EUR}
+    api-base-url: ${STRIPE_API_BASE_URL:https://api.stripe.com}
+    public-base-url: ${APP_PUBLIC_URL:${OIDC_PUBLIC_URL:http://localhost:8088}}
+    checkout-success-path: ${STRIPE_CHECKOUT_SUCCESS_PATH:/manager/subscription?checkout=success}
+    checkout-cancel-path: ${STRIPE_CHECKOUT_CANCEL_PATH:/manager/subscription?checkout=cancel}
+    portal-return-path: ${STRIPE_PORTAL_RETURN_PATH:/manager/subscription}
+    webhook-tolerance-seconds: ${STRIPE_WEBHOOK_TOLERANCE_SECONDS:300}
+    connect-timeout-ms: ${STRIPE_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${STRIPE_READ_TIMEOUT_MS:10000}
