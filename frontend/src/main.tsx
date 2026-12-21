@@ -1,6 +1,7 @@
 import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { getWorkshopLogin, LOGIN_INTENT, workshopPages } from "./auth/WorkshopAccount";
+import MechanicDashboard from "./dashboard/mechanic/MechanicDashboard";
 import OwnerDashboard from "./dashboard/owner/OwnerDashboard";
 import ManagerLandingPage from "./landing-pages/ManagerLandingPage";
 import MechanicLandingPage from "./landing-pages/MechanicLandingPage";
@@ -39,6 +40,9 @@ function resumeWorkshopLogin() {
 
 function App() {
     const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    if (path === "/dashboard/mechanic") {
+        return <MechanicDashboard />;
+    }
     if (path === "/dashboard/owner") {
         return <OwnerDashboard />;
     }
