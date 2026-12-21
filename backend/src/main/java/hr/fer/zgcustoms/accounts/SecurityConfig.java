@@ -20,18 +20,22 @@ class SecurityConfig {
             ObjectProvider<ClientRegistrationRepository> registrations) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/service-types", "/actuator/health/**", "/error").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/webhooks/stripe").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/auth/login/**", "/api/auth/callback/**",
                         "/api/auth/csrf", "/api/auth/provider").permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/vehicles").authenticated()
                 .requestMatchers(HttpMethod.POST, "/api/vehicles").authenticated()
                 .requestMatchers(HttpMethod.DELETE, "/api/vehicles/*").authenticated()
+                .requestMatchers(HttpMethod.GET, "/api/workshops/*/subscription").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/workshops/*/subscription/checkout-session",
+                        "/api/workshops/*/subscription/portal-session").authenticated()
                 .requestMatchers("/api/auth/**", "/api/onboarding/mine", "/api/me",
                         "/api/workshop-applications", "/api/workshops", "/api/workshops/*/membership-requests",
                         "/api/workshops/*/mechanics", "/api/workshops/*/memberships/*",
                         "/api/membership-requests/*/decision", "/api/admin/workshop-applications",
                         "/api/admin/workshop-applications/*/decision").authenticated()
                 .anyRequest().denyAll())
-            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/service-types"))
+            .csrf(csrf -> csrf.ignoringRequestMatchers("/api/service-types", "/api/webhooks/stripe"))
             .exceptionHandling(errors -> errors.authenticationEntryPoint(
                     (request, response, exception) -> response.sendError(401)))
             .requestCache(cache -> cache.disable())
