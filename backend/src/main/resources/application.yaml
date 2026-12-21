@@ -33,6 +33,21 @@ management:
         readiness:
           include: readinessState,db
 zgcustoms:
+  mail:
+    enabled: ${RESEND_ENABLED:false}
+    api-key: ${RESEND_API_KEY:}
+    api-base-url: ${RESEND_API_BASE_URL:https://api.resend.com}
+    from-address: ${RESEND_FROM_ADDRESS:}
+    public-base-url: ${APP_PUBLIC_URL:${OIDC_PUBLIC_URL:http://localhost:8088}}
+    connect-timeout-ms: ${RESEND_CONNECT_TIMEOUT_MS:5000}
+    read-timeout-ms: ${RESEND_READ_TIMEOUT_MS:10000}
+    worker:
+      enabled: ${RESEND_WORKER_ENABLED:true}
+      poll-delay-ms: ${RESEND_POLL_DELAY_MS:5000}
+      batch-size: ${RESEND_BATCH_SIZE:20}
+      max-attempts: ${RESEND_MAX_ATTEMPTS:5}
+      initial-backoff-seconds: ${RESEND_INITIAL_BACKOFF_SECONDS:30}
+      lease-seconds: ${RESEND_LEASE_SECONDS:300}
   stripe:
     enabled: ${STRIPE_ENABLED:false}
     secret-key: ${STRIPE_SECRET_KEY:}

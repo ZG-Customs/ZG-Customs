@@ -410,3 +410,143 @@ summary:focus-visible {
 .dashboard-card.dashboard-vehicles:has(.dashboard-vehicle-list-scrollable) {
   padding-right: 4px;
 }
+
+.mechanic-dashboard button {
+    font: inherit;
+    cursor: pointer;
+}
+
+.mechanic-dashboard button:disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.mechanic-dashboard :is(button, input, select, textarea):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.mechanic-filters,
+.mechanic-detail-grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.mechanic-filters {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    margin-bottom: 1rem;
+}
+
+.mechanic-detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+}
+
+.mechanic-detail-grid h2 {
+    margin: 0 0 1rem;
+    font-size: 1.2rem;
+    letter-spacing: -0.025em;
+}
+
+.mechanic-detail-grid .dashboard-section-heading h2 {
+    margin: 0;
+}
+
+.mechanic-form {
+    margin-top: 1.25rem;
+}
+
+.mechanic-form fieldset {
+    display: grid;
+    gap: 0.9rem;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.mechanic-form label,
+.mechanic-filters label {
+    display: grid;
+    gap: 0.35rem;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.mechanic-dashboard :is(input, select, textarea) {
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+}
+
+.mechanic-form textarea {
+    resize: vertical;
+}
+
+.mechanic-form button {
+    justify-self: start;
+}
+
+.mechanic-records {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mechanic-entry-list {
+    margin-top: 1rem;
+}
+
+.mechanic-entry-list li {
+    padding-block: 0.9rem;
+    border-top: 1px solid var(--line);
+}
+
+.mechanic-service-link {
+    display: block;
+    width: 100%;
+    background: transparent;
+    color: var(--ink);
+    text-align: left;
+}
+
+.mechanic-service-link:hover {
+    border-color: var(--accent);
+    background: #f5edce;
+}
+
+.mechanic-service-link > strong {
+    display: block;
+    font-size: 1.2rem;
+}
+
+.mechanic-service-date {
+    display: block;
+    margin-top: 0.45rem;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.mechanic-facts {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 0.7rem 0.9rem;
+    margin-block: 1rem 0;
+    font-size: 0.9rem;
+}
+
+.mechanic-facts dt { color: var(--muted); }
+.mechanic-facts dd { margin: 0; overflow-wrap: anywhere; }
+.mechanic-multiline { white-space: pre-wrap; overflow-wrap: anywhere; }
+.mechanic-dashboard .dashboard-status[data-status="PENDING"] { background: #eee7d0; color: #615437; }
+.mechanic-dashboard .dashboard-status[data-status="REJECTED"] { background: #f1d8ce; color: #862e20; }
+
+@media (max-width: 760px) {
+    .mechanic-dashboard .dashboard-header { flex-wrap: wrap; }
+    .mechanic-detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
