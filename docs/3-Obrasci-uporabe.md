@@ -240,9 +240,15 @@ U svim zaštićenim tijekovima poslužitelj provjerava aktivnost računa, ulogu 
 | --------------------- | --------------------------------------------------------------------------------------------------------------- |
 | Primarni akter        | Vlasnik vozila                                                                                                  |
 | Preduvjeti            | Aktivan vlastiti račun.                                                                                         |
-| Glavni uspješni tok   | Pokreće brisanje vlastitog računa.                                                                              |
-| Alternative i iznimke | Politika zadržavanja osobnih podataka, vozila i povijesti nije definirana; fizičko brisanje nije specificirano. |
-| Ishod                 | Predviđen je prestanak korištenja računa; konačan postupak ovisi o politici zadržavanja.                        |
+| Glavni uspješni tok   | Vlasnik u izborniku „Moj račun” bira „Izbriši račun”, pročita posljedice, označi potvrdu i potvrdi brisanje. |
+| Alternative i iznimke | Odustajanje ne mijenja račun. Poslužitelj odbija zahtjev bez potvrde, za drugu ulogu ili ako se prijavljeni račun promijenio. |
+| Ishod                 | Sustav deaktivira račun i prekida sesiju. Nova prijava istim vanjskim identitetom nije moguća. |
+
+`DELETE /api/me` provodi logičko brisanje. Podaci korisnika, vozila i servisna povijest ostaju u bazi, a otvoreni termini nisu automatski otkazani. Tim još treba dogovoriti rok čuvanja i pravila fizičkog brisanja osobnih podataka.
+
+### Uređivanje profila
+
+Sve četiri aktivne uloge mogu pregledati i urediti ime i prezime, kontaktni e-mail i kontaktne podatke. Serviser može urediti i specijalizacije. Kontaktni e-mail ne mijenja identitet za prijavu. `GET /api/me` i `PATCH /api/me` koriste identitet iz sesije. Polje `expectedAccountId` služi za provjeru podudaranja računa u otvorenom obrascu sa sesijom. Promjena uloge nije dostupna kroz profil.
 
 ## 3.3 Provjera dosljednosti obrazaca uporabe
 
@@ -250,6 +256,6 @@ Oznake UC-01–UC-23 odgovaraju postojećem dijagramu. Povezivanje zahtjeva i is
 
 Račun ujedno služi kao potvrda obavljenog servisa; UC-06 prikazuje isti dokument uz završeni servis, a ne dvije zasebne isprave.
 
-Deaktivacija računa onemogućuje novu prijavu i pristup postojećim zaštićenim poslovnim rutama jer backend provjerava aktualno stanje lokalnog računa. Time se ne provodi automatsko otkazivanje ili preraspodjela otvorenih poslova. Brisanje korisničkog računa iz UC-23 nema implementiranu API rutu. Za vozila je implementirano logičko uklanjanje postavljanjem `archived_at`: zapis ostaje u bazi, ali se više ne prikazuje na popisu aktivnih vozila.
+Deaktivacija računa onemogućuje novu prijavu i pristup postojećim zaštićenim poslovnim rutama jer backend provjerava aktualno stanje lokalnog računa. Time se ne provodi automatsko otkazivanje ili preraspodjela otvorenih poslova. Za vozila je implementirano logičko uklanjanje postavljanjem `archived_at`: zapis ostaje u bazi, ali se više ne prikazuje na popisu aktivnih vozila.
 
 Model termina razdvaja rezervaciju od servisa. Voditelj prihvaća ili odbija zahtjev odnosno predlaže drugi termin, o kojem odlučuje vlasnik. Servis nastaje nakon prve potvrde. Ovaj model ne određuje broj paralelnih termina niti sadrži implementiranu provjeru preklapanja. Pretplatom i načinom plaćanja upravlja voditelj putem Stripea, a cijenu određuje administrator. Primjena promjene cijene na postojeće pretplate nije implementirana ni definirana u modelu; ne pretpostavlja se automatska promjena postojećih ugovorenih iznosa.

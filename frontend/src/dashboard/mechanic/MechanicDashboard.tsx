@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import type { FormEvent } from "react";
+import { ProfileForm } from "../../auth/ProfileSettings";
 import {
   loadAccount,
   logout,
   read,
   workshopPages,
-  write,
   type Account,
   type RequestRow,
 } from "../../auth/WorkshopAccount";
@@ -163,10 +162,6 @@ function MechanicProfile({
   const [membership, setMembership] = useState<RequestRow[]>();
   const [membershipError, setMembershipError] = useState(false);
   const [membershipAttempt, setMembershipAttempt] = useState(0);
-  const [saving, setSaving] = useState(false);
-  const [message, setMessage] = useState<{ error: boolean; text: string }>();
-  const savingRef = useRef(false);
-
   useEffect(() => {
     const controller = new AbortController();
     
@@ -185,38 +180,6 @@ function MechanicProfile({
     ({ status }) => status === "ACCEPTED",
   );
 
-  async function saveProfile(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (savingRef.current) return;
-    const data = new FormData(event.currentTarget);
-    const profile = {
-      name: String(data.get("name")).trim(),
-      contactEmail: String(data.get("contactEmail")).trim(),
-      contactDetails: String(data.get("contactDetails")).trim(),
-      specializations: String(data.get("specializations")).trim(),
-    };
-    if (!profile.name) {
-      setMessage({ error: true, text: "Unesite ime." });
-      return;
-    }
-    savingRef.current = true;
-    setSaving(true);
-    setMessage(undefined);
-    try {
-      await write("/api/me", profile, "PATCH");
-      onSaved({ ...account, ...profile });
-      setMessage({ error: false, text: "Podaci su spremljeni." });
-    } catch {
-      setMessage({
-        error: true,
-        text: "Podatke nije moguće spremiti. Pokušajte ponovno.",
-      });
-    } finally {
-      savingRef.current = false;
-      setSaving(false);
-    }
-  }
-
   return (
     <>
       <div className="dashboard-welcome">
@@ -225,57 +188,7 @@ function MechanicProfile({
       <div className="mechanic-detail-grid">
         <section className="dashboard-card" aria-labelledby="profile-title">
           <h2 id="profile-title">Osobni podaci</h2>
-          <form
-            className="mechanic-form"
-            onSubmit={(event) => void saveProfile(event)}
-          >
-            <fieldset disabled={saving}>
-              <label>
-                Ime i prezime
-                <input
-                  name="name"
-                  autoComplete="name"
-                  defaultValue={account.name ?? ""}
-                  required
-                  maxLength={150}
-                />
-              </label>
-              <label>
-                Kontaktni e-mail
-                <input
-                  name="contactEmail"
-                  type="email"
-                  autoComplete="email"
-                  defaultValue={account.contactEmail ?? ""}
-                  maxLength={254}
-                />
-              </label>
-              <label>
-                Kontaktni podaci
-                <textarea
-                  name="contactDetails"
-                  rows={3}
-                  defaultValue={account.contactDetails ?? ""}
-                  maxLength={300}
-                />
-              </label>
-              <label>
-                Specijalizacije
-                <textarea
-                  name="specializations"
-                  rows={3}
-                  defaultValue={account.specializations ?? ""}
-                  maxLength={500}
-                />
-              </label>
-              <button className="dashboard-button dashboard-button-accent">
-                {saving ? "Spremanje…" : "Spremi podatke"}
-              </button>
-            </fieldset>
-            {message && (
-              <p role={message.error ? "alert" : "status"}>{message.text}</p>
-            )}
-          </form>
+          <ProfileForm account={account} onSaved={onSaved} />
         </section>
         <section className="dashboard-card" aria-labelledby="membership-title">
           <h2 id="membership-title">Autoservis</h2>

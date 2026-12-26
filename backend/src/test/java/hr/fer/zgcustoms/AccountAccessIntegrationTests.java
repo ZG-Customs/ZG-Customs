@@ -48,6 +48,57 @@ class AccountAccessIntegrationTests {
     @Autowired JdbcClient db;
     MockMvc mvc;
 
+    @Test
+    void settingsAreScopedToTheSignedInAccount() throws Exception {
+        var other = identity("other");
+        long otherId = accounts.resolve(other).id();
+        accounts.register(otherId, Accounts.Role.OWNER, Accounts.Status.ACTIVE, "Original", null);
+        for (var role : Accounts.Role.values()) {
+            var user = identity("edit-" + role);
+            long id = accounts.resolve(user).id();
+            accounts.register(id, role, Accounts.Status.ACTIVE, "Old", null);
+            mvc.perform(patch("/api/me").with(oidcLogin().oidcUser(user)).with(csrf())
+                    .contentType("application/json")
+                    .content("{\"expectedAccountId\":" + otherId + ",\"name\":\"Wrong\"}"))
+                    .andExpect(status().isConflict());
+            mvc.perform(patch("/api/me").with(oidcLogin().oidcUser(user)).with(csrf())
+                    .contentType("application/json")
+                    .content("{\"name\":\"Ana\",\"contactDetails\":\"New\",\"role\":\"ADMIN\",\"id\":" + otherId + "}"))
+                    .andExpect(status().isNoContent());
+            mvc.perform(get("/api/me").with(oidcLogin().oidcUser(user)))
+                    .andExpect(jsonPath("$.id").value(id)).andExpect(jsonPath("$.name").value("Ana"))
+                    .andExpect(jsonPath("$.role").value(role.name()));
+        }
+        mvc.perform(get("/api/me").with(oidcLogin().oidcUser(other)))
+                .andExpect(jsonPath("$.contactDetails").value("Original"));
+    }
+
+    @Test
+    void onlyConfirmedOwnerDeletionEndsAccessAndPreservesHistory() throws Exception {
+        var owner = identity("deleting");
+        long id = accounts.resolve(owner).id();
+        accounts.register(id, Accounts.Role.OWNER, Accounts.Status.ACTIVE, "Owner", null);
+        String body = "{\"expectedAccountId\":" + id + ",\"confirmed\":true}";
+        mvc.perform(delete("/api/me").with(oidcLogin().oidcUser(owner))
+                .contentType("application/json").content(body)).andExpect(status().isForbidden());
+        mvc.perform(delete("/api/me").with(oidcLogin().oidcUser(owner)).with(csrf())
+                .contentType("application/json").content(body.replace("true", "false")))
+                .andExpect(status().isBadRequest());
+        var admin = identity("admin");
+        long adminId = accounts.resolve(admin).id();
+        accounts.register(adminId, Accounts.Role.ADMIN, Accounts.Status.ACTIVE, "Admin", null);
+        mvc.perform(delete("/api/me").with(oidcLogin().oidcUser(admin)).with(csrf())
+                .contentType("application/json").content("{\"expectedAccountId\":" + adminId + ",\"confirmed\":true}"))
+                .andExpect(status().isForbidden());
+        var session = new MockHttpSession();
+        mvc.perform(delete("/api/me").session(session).with(oidcLogin().oidcUser(owner)).with(csrf())
+                .contentType("application/json").content(body)).andExpect(status().isNoContent());
+        assertThat(session.isInvalid()).isTrue();
+        assertThat(accounts.resolve(owner)).isEqualTo(new Accounts.Account(id, Accounts.Role.OWNER, Accounts.Status.DEACTIVATED));
+        mvc.perform(get("/api/me").with(oidcLogin().oidcUser(owner))).andExpect(status().isForbidden());
+        assertThat(accounts.resolve(admin).status()).isEqualTo(Accounts.Status.ACTIVE);
+    }
+
     @TestConfiguration
     static class OidcTestConfiguration {
         @Bean

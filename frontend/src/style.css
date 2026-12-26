@@ -452,11 +452,17 @@ summary:focus-visible {
     margin: 0;
 }
 
-.mechanic-form {
+.profile-modal { overflow-wrap: anywhere; }
+.profile-modal h2 { margin: 0; font-size: 1.3rem; }
+.profile-modal p { line-height: 1.5; }
+.profile-modal button[type="submit"] { display: block; margin-top: 1rem; }
+.profile-modal button:disabled { opacity: 0.6; cursor: wait; }
+
+.profile-form {
     margin-top: 1.25rem;
 }
 
-.mechanic-form fieldset {
+.profile-form fieldset {
     display: grid;
     gap: 0.9rem;
     min-width: 0;
@@ -465,7 +471,7 @@ summary:focus-visible {
     border: 0;
 }
 
-.mechanic-form label,
+.profile-form label,
 .mechanic-filters label {
     display: grid;
     gap: 0.35rem;
@@ -474,7 +480,7 @@ summary:focus-visible {
     font-size: 0.85rem;
 }
 
-.mechanic-dashboard :is(input, select, textarea) {
+:is(.mechanic-dashboard, .profile-form) :is(input, select, textarea) {
     width: 100%;
     min-width: 0;
     padding: 0.65rem 0.75rem;
@@ -484,11 +490,11 @@ summary:focus-visible {
     font: inherit;
 }
 
-.mechanic-form textarea {
+.profile-form textarea {
     resize: vertical;
 }
 
-.mechanic-form button {
+.profile-form button {
     justify-self: start;
 }
 

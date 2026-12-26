@@ -5,7 +5,11 @@ import static hr.fer.zgcustoms.accounts.Accounts.Status.*;
 
 import java.util.List;
 
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -37,7 +41,8 @@ public class OnboardingController {
 
     public record Profile(long id, Accounts.Role role, Accounts.Status status, String name,
             String contactEmail, String contactDetails, String specializations, Long workshopId) {}
-    public record ProfilePatch(@Size(min = 1, max = 150) String name,
+    public record DeletionConfirmation(@NotNull Long expectedAccountId, @NotNull Boolean confirmed) {}
+    public record ProfilePatch(Long expectedAccountId, @Size(min = 1, max = 150) String name,
             @Email @Size(max = 254) String contactEmail, @Size(max = 300) String contactDetails,
             @Size(max = 500) String specializations) {}
     public record Review(@NotNull Decision decision) {}
@@ -85,6 +90,22 @@ public class OnboardingController {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN));
     }
 
+    @DeleteMapping("/me")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Transactional
+    public void deleteOwner(@AuthenticationPrincipal OidcUser identity,
+            @Valid @RequestBody DeletionConfirmation confirmation,
+            HttpServletRequest request, HttpServletResponse response, Authentication authentication) {
+        var account = accounts.current(identity, true);
+        account.requireActive(OWNER);
+        require(confirmation.confirmed(), HttpStatus.BAD_REQUEST);
+        require(confirmation.expectedAccountId() == account.id(), HttpStatus.CONFLICT);
+
+        // Logical deletion keeps the identity and historical references intact.
+        accounts.setStatus(account.id(), DEACTIVATED);
+        new SecurityContextLogoutHandler().logout(request, response, authentication);
+    }
+
     @PatchMapping("/me")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @Transactional
@@ -92,6 +113,7 @@ public class OnboardingController {
             @Valid @RequestBody ProfilePatch input) {
         var account = accounts.current(identity, true);
         require(account.status() == ACTIVE, HttpStatus.FORBIDDEN);
+        require(input.expectedAccountId() == null || input.expectedAccountId() == account.id(), HttpStatus.CONFLICT);
         require(input.specializations() == null || account.role() == MECHANIC, HttpStatus.BAD_REQUEST);
         require(input.name() == null || !input.name().isBlank(), HttpStatus.BAD_REQUEST);
         db.sql("""

@@ -1,11 +1,32 @@
-import { useRef, useState } from "react";
-import { logout } from "../../auth/WorkshopAccount";
+import { useEffect, useRef, useState } from "react";
+import { read, logout, type Account } from "../../auth/accountApi";
+import { ProfileButton } from "../../auth/ProfileSettings";
 import VehiclesSection from "./vehicles/VehiclesSection";
 
 export default function OwnerDashboard() {
     const [signingOut, setSigningOut] = useState(false);
     const [logoutError, setLogoutError] = useState("");
     const logoutPending = useRef(false);
+
+    const [account, setAccount] = useState<Account>();
+    const [failed, setFailed] = useState(false);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        read<Account>("/api/me", controller.signal).then((current) => {
+            if (controller.signal.aborted) return;
+            if (current.role === "OWNER" && current.status === "ACTIVE") setAccount(current);
+            else window.location.replace("/login/user");
+        }).catch((error) => {
+            if (controller.signal.aborted) return;
+            if (error.message === "401" || error.message === "403") window.location.replace("/login/user");
+            else setFailed(true);
+        });
+        return () => controller.abort();
+    }, []);
+
+    if (failed) return <p role="alert">Učitavanje računa nije uspjelo. <a href="/dashboard/owner">Pokušajte ponovno</a></p>;
+    if (!account) return <p role="status">Učitavanje računa…</p>;
 
     async function handleLogout() {
         if (logoutPending.current) return;
@@ -48,16 +69,12 @@ export default function OwnerDashboard() {
                         Moj račun <span aria-hidden="true">⌄</span>
                     </summary>
                     <div className="dashboard-profile-menu">
-                        <button type="button">Osobni podaci</button>
+                        <ProfileButton account={account} onSaved={setAccount} disabled={signingOut} />
                         <button type="button" disabled={signingOut} onClick={() => void handleLogout()}>
                             {signingOut ? "Odjava…" : "Odjava"}
                         </button>
                         {logoutError && <p role="alert">{logoutError}</p>}
-                        <button
-                            type="button"
-                            className="dashboard-danger">
-                            Izbriši račun
-                        </button>
+                        <ProfileButton account={account} onSaved={setAccount} disabled={signingOut} deletion />
                     </div>
                 </details>
             </header>
