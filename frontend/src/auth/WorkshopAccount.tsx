@@ -2,51 +2,12 @@ import type { FormEvent, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
 import { AccountPanel } from "./AccountPanel";
 
-export type Account = {
-    id: number;
-    role: "OWNER" | "MECHANIC" | "MANAGER" | "ADMIN" | null;
-    status: "UNREGISTERED" | "PENDING" | "ACTIVE" | "DEACTIVATED";
-    workshopId: number | null;
-    contactEmail: string | null;
-    name: string | null;
-    contactDetails: string | null;
-    specializations: string | null;
-};
-export type RequestRow = { id: number; name: string; status: string };
-
-export async function read<T>(path: string, signal?: AbortSignal): Promise<T> {
-    const response = await fetch(path, { signal });
-    if (!response.ok) throw new Error(String(response.status));
-    return response.json() as Promise<T>;
-}
-
-export async function write(path: string, body?: object, method = "POST") {
-    const csrf = await read<{ headerName: string; token: string }>("/api/auth/csrf");
-    const response = await fetch(path, {
-        method,
-        headers: { [csrf.headerName]: csrf.token, "Content-Type": "application/json" },
-        body: body === undefined ? undefined : JSON.stringify(body),
-    });
-    if (!response.ok) throw new Error(String(response.status));
-}
-
-export async function logout() {
-    await write("/api/auth/logout");
-    sessionStorage.removeItem(LOGIN_INTENT);
-}
-
-export async function loadAccount() {
-    try {
-        return await read<Account>("/api/me");
-    } catch (error) {
-        if (error instanceof Error && error.message === "401") return null;
-        throw error;
-    }
-}
+import { loadAccount, LOGIN_INTENT, read, write, type Account, type RequestRow } from "./accountApi";
+import { ProfileButton } from "./ProfileSettings";
+export { loadAccount, LOGIN_INTENT, logout, read, write, type Account, type RequestRow } from "./accountApi";
 
 type LoginRole = "OWNER" | "MANAGER" | "MECHANIC";
 
-export const LOGIN_INTENT = "zg-customs:workshop-login";
 const LOGIN_TIMEOUT = 15 * 60 * 1000;
 const LOGIN_URL = "/api/auth/login/external";
 
@@ -247,6 +208,9 @@ export function WorkshopAccount({
                 </form>
             )}
             {pageAccount?.status === "ACTIVE" && <p>Račun je aktivan.</p>}
+            {pageAccount?.role === "MANAGER" && pageAccount.status === "ACTIVE" && (
+                <ProfileButton account={pageAccount} onSaved={setAccount} disabled={busy} />
+            )}
             {pageAccount && children?.({ account: pageAccount, busy, revision, submit })}
         </section>
     );

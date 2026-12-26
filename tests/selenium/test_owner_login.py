@@ -37,12 +37,34 @@ def site():
                 self.reply(200, {"headerName": "X-CSRF-TOKEN", "token": "test"})
             elif path == "/api/admin/workshop-applications":
                 self.reply(200, [])
+            elif path in ("/api/vehicles", "/api/onboarding/mine"):
+                self.reply(200, [])
             elif path.startswith("/api/"):
                 self.send_error(404)
             else:
                 if not path.startswith("/assets/"):
                     self.path = "/index.html"
                 super().do_GET()
+
+        def do_PATCH(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert self.path == "/api/me" and self.headers["X-CSRF-TOKEN"] == "test"
+            assert body.pop("expectedAccountId") == self.server.account["id"]
+            fields = {"name", "contactDetails", "contactEmail"}
+            if self.server.account["role"] == "MECHANIC":
+                fields.add("specializations")
+            assert set(body) == fields
+            self.server.account.update(body)
+            self.send_response(204)
+            self.end_headers()
+
+        def do_DELETE(self):
+            body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            assert self.path == "/api/me" and self.headers["X-CSRF-TOKEN"] == "test"
+            assert body == {"expectedAccountId": self.server.account["id"], "confirmed": True}
+            self.server.account = None
+            self.send_response(204)
+            self.end_headers()
 
         def do_POST(self):
             if self.path == "/api/auth/logout":
@@ -106,5 +128,68 @@ def test_owner_confirms_registration_after_changing_login(site, previous):
         contact.clear()
         contact.send_keys("Moj kontakt")
         browser.find_element(By.XPATH, "//button[.='Registriraj se']").click()
-        wait.until(EC.text_to_be_present_in_element((By.TAG_NAME, "main"), "Račun je aktivan."))
+        wait.until(EC.url_to_be(base + "/dashboard/owner"))
+        wait.until(EC.visibility_of_element_located((By.ID, "dashboard-title")))
         assert site.registrations == [{"role": "OWNER", "contact": "Moj kontakt"}]
+
+
+def test_owner_settings_and_confirmed_deletion(site):
+    site.account = dict(id=1, role="OWNER", status="ACTIVE", contactEmail=EMAIL, name="Ana")
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")
+    with webdriver.Chrome(options=options) as browser:
+        wait = WebDriverWait(browser, 10)
+
+        def click(selector):
+            wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, selector))).click()
+
+        def menu(action):
+            click(".dashboard-profile summary")
+            click(".dashboard-profile-menu " + action)
+
+        browser.get(f"http://127.0.0.1:{site.server_port}/dashboard/owner")
+        menu("[aria-haspopup=dialog]")
+        name = wait.until(EC.visibility_of_element_located((By.NAME, "name")))
+        assert name.get_property("value") == "Ana"
+        name.clear()
+        name.send_keys("Ana Horvat")
+        click(".profile-form button")
+        wait.until(EC.text_to_be_present_in_element((By.CSS_SELECTOR, ".profile-form"), "Podaci su spremljeni."))
+        browser.refresh()
+        menu("[aria-haspopup=dialog]")
+        assert wait.until(EC.visibility_of_element_located((By.NAME, "name"))).get_property("value") == "Ana Horvat"
+        click("dialog[open] .dashboard-text-button")
+        menu(".dashboard-danger")
+        click("dialog[open] .dashboard-text-button")
+        assert site.account["name"] == "Ana Horvat"
+        menu(".dashboard-danger")
+        click("dialog[open] input[type=checkbox]")
+        click("dialog[open] button[type=submit]")
+        wait.until(EC.url_contains("/login/user"))
+        assert site.account is None
+
+
+@pytest.mark.parametrize("role,path", [
+    ("ADMIN", "/login/user"),
+    ("MANAGER", "/login/manager"),
+    ("MECHANIC", "/dashboard/mechanic"),
+])
+def test_staff_settings(site, role, path):
+    site.account = dict(id=2, role=role, status="ACTIVE", contactEmail=EMAIL, name="Ivan", workshopId=None)
+    options = webdriver.ChromeOptions()
+    options.add_argument("--headless")
+    with webdriver.Chrome(options=options) as browser:
+        wait = WebDriverWait(browser, 10)
+        browser.get(f"http://127.0.0.1:{site.server_port}{path}")
+        if role == "MECHANIC":
+            wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, ".dashboard-profile summary"))).click()
+            browser.find_element(By.CSS_SELECTOR, ".dashboard-profile-menu button").click()
+        else:
+            wait.until(EC.element_to_be_clickable((By.CSS_SELECTOR, ".account [aria-haspopup=dialog]"))).click()
+        details = wait.until(EC.visibility_of_element_located((By.NAME, "contactDetails")))
+        details.send_keys("Kontakt")
+        assert bool(browser.find_elements(By.NAME, "specializations")) == (role == "MECHANIC")
+        assert not browser.find_elements(By.XPATH, "//button[.='Izbriši račun']")
+        browser.find_element(By.CSS_SELECTOR, ".profile-form button").click()
+        wait.until(EC.text_to_be_present_in_element((By.CSS_SELECTOR, ".profile-form"), "Podaci su spremljeni."))
+        assert site.account["contactDetails"] == "Kontakt"

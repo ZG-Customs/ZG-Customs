@@ -1,39 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
-type Account = {
-  id: number;
-  role: 'OWNER' | 'MECHANIC' | 'MANAGER' | 'ADMIN' | null;
-  status: 'UNREGISTERED' | 'PENDING' | 'ACTIVE' | 'DEACTIVATED';
-  workshopId: number | null;
-};
+import { loadAccount, read, write, type Account } from "./accountApi";
+import { ProfileButton } from "./ProfileSettings";
+
 type RequestRow = { id: number; name: string; status: string; contactDetails?: string; ownershipEvidence?: string };
 type Workshop = { id: number; name: string };
-
-async function read<T>(path: string): Promise<T> {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(String(response.status));
-  return response.json() as Promise<T>;
-}
-
-async function write(path: string, body?: object, method = 'POST') {
-  const csrf = await read<{ headerName: string; token: string }>('/api/auth/csrf');
-  const response = await fetch(path, {
-    method,
-    headers: { [csrf.headerName]: csrf.token, 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
-  if (!response.ok) throw new Error(String(response.status));
-}
-
-async function loadAccount() {
-  try {
-    return await read<Account>('/api/me');
-  } catch (error) {
-    if (error instanceof Error && error.message === '401') return null;
-    throw error;
-  }
-}
 
 export function AccountPanel({ onSignedOut }: { onSignedOut: () => void }) {
   const [account, setAccount] = useState<Account | null>(null);
@@ -140,6 +112,9 @@ export function AccountPanel({ onSignedOut }: { onSignedOut: () => void }) {
         </form>
       )}
       {account?.status === 'ACTIVE' && <p>Račun je aktivan.</p>}
+      {account?.status === 'ACTIVE' && account.role === 'ADMIN' && (
+        <ProfileButton account={account} onSaved={setAccount} disabled={busy} />
+      )}
       {account?.status === 'PENDING' && (
         <>
           <p>Za aktivaciju računa potrebno je odobrenje zahtjeva.</p>
