@@ -1,5 +1,7 @@
 # Osobni pristup serveru
 
+SSH i tunel do baze dostupni su dok VM radi, redovito od 17 do 22 sata po zagrebačkom vremenu. Prije provjere ključeva pogledajte [raspored i iznimke za labose](deployment.md#raspored-vm).
+
 Administrator koristi postojeći Linux račun `ivanbartol`, neovisno o GitHub računu koji trenutačno koristi. Za ostale članove već su izrađeni računi `rino`, `jagor`, `potjeh`, `marijan` i `juraj`, svaki s vlastitim kućnim direktorijem; njihovo postojanje i izostanak `sudo`/Docker grupa provjereni su 27. 10. 2026.
 
 Na novom serveru administrator može pripremiti iste račune skriptom koja se tijekom instalacije kopira iz `ops/` u `bin/`:

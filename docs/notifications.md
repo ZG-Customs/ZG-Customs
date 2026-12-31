@@ -1,6 +1,10 @@
 # E-mail obavijesti (Resend)
 
-Backend koristi transakcijski outbox (`email_notifications`, migracija `V3__create_email_notifications.sql`) i pozadinski radnik (`NotificationOutboxWorker`) za slanje obavijesti putem Resend REST API-ja (`POST /emails`). Poslovne promjene i zapis za slanje spremaju se u istoj transakciji baze; neuspjela dostava e-pošte ne poništava poslovnu radnju, već se bilježi s eksponencijalnim ponavljanjem i zaglavljem `Idempotency-Key` kako ponovni pokušaji ne bi slali duplikate.
+[Migracija V3](../backend/src/main/resources/db/migration/V3__create_email_notifications.sql) uvodi `email_notifications`. [NotificationService](../backend/src/main/java/hr/fer/zgcustoms/notifications/NotificationService.java) priprema poruku i upisuje je u trajni red unutar transakcije. Ako nedostaje valjana adresa, preskače upis. Jedinstveni ključ sprječava ponovljeni unos iste obavijesti.
+
+[NotificationOutboxWorker](../backend/src/main/java/hr/fer/zgcustoms/notifications/NotificationOutboxWorker.java) preuzima poruke i šalje ih preko Resend API-ja uz `Idempotency-Key`. Prolazne pogreške odgađaju ponovni pokušaj. Trajna pogreška ili iscrpljeni pokušaji vode u stanje `FAILED`.
+
+U reviziji `3b93976` pozivi iz poslovnih tijekova još nisu spojeni na `enqueue`. Samo uključivanje radnika neće stvarati obavijesti pri promjeni statusa servisa.
 
 ## Konfiguracija
 
@@ -11,7 +15,9 @@ U lokalnom `.env` ili u okruženju poslužitelja (izvan Gita) postavljaju se:
 | `RESEND_ENABLED` | Da (`true`) | Uključuje dostavu e-pošte; zadano `false` kako bi lokalni razvoj i CI radili bez tajni. |
 | `RESEND_API_KEY` | Da | Resend API ključ s ovlasti *Sending access* (`re_...`). |
 | `RESEND_FROM_ADDRESS` | Da | Adresa pošiljatelja, npr. `ZG Customs <onboarding@resend.dev>` za test ili adresa s verificirane domene. |
-| `APP_PUBLIC_URL` | Ne | Javna baza URL-a za akcijske poveznice u porukama (ako nije postavljena, koristi `OIDC_PUBLIC_URL`, odnosno `http://localhost:8088`). |
+| `APP_PUBLIC_URL` | Preporučeno | Ishodište poveznica u porukama. U Composeu ga postavite izričito jer prazna varijabla može nadjačati zadanu vrijednost iz konfiguracije backenda. |
+
+[Integracijski test](../backend/src/test/java/hr/fer/zgcustoms/notifications/NotificationDeliveryIntegrationTests.java) provjerava slanje, obradu pogrešaka i ponovljene zahtjeve preko lokalne simulacije.
 
 ## Provjera dostave u kontrolirani sandučić
 

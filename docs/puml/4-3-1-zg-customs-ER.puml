@@ -1,5 +1,5 @@
 @startuml
-' Fizička shema nakon migracija V1__create_service_types.sql i V2__baza.sql.
+' Fizička shema nakon migracija V1–V3.
 hide circle
 hide methods
 skinparam shadowing false
@@ -113,6 +113,26 @@ entity appointment_proposals {
   * booking_id : bigint <<FK>>
   * proposed_at : timestamptz
   * status : varchar(16)
+}
+
+entity email_notifications {
+  * id : bigint <<PK>>
+  --
+  * deduplication_key : varchar(200) <<UQ>>
+  * event_type : varchar(64)
+  * recipient_email : varchar(255)
+  * subject : varchar(255)
+  * html_body : text
+  * text_body : text
+  * status : varchar(16)
+  * attempt_count : integer
+  * max_attempts : integer
+  * next_attempt_at : timestamptz
+  provider_message_id : varchar(128)
+  last_error : varchar(1000)
+  * created_at : timestamptz
+  sent_at : timestamptz
+  * updated_at : timestamptz
 }
 
 users ||--o| user_roles

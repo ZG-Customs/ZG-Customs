@@ -1,6 +1,6 @@
 # 6. Postavljanje, instalacija i konfiguracija
 
-Ovo poglavlje opisuje stvarno postavljenu početnu inačicu sustava **ZG Customs**, provjerenu 20. 11. 2026. Javno je dostupna na [https://zgcustoms.duckdns.org](https://zgcustoms.duckdns.org). Frontend prikazuje četiri vrste servisa dohvaćene iz backenda i baze. Javni API prijavljuje uključenu vanjsku prijavu. Za prijavljene korisnike M1 sadrži evidenciju vozila i postupke odobravanja prema ulozi.
+Aplikacija [ZG Customs](https://zgcustoms.duckdns.org) koristi jednu Azure virtualnu mašinu. [Dnevni raspored](deployment.md#raspored-vm) pokreće je u 17 i oslobađa u 22 sata po zagrebačkom vremenu. Dostupnost ovisi i o pokretanju spremnika.
 
 ## 6.1 Prikaz razmještaja
 
@@ -15,13 +15,13 @@ Sustav se izvodi na jednoj Azure virtualnoj mašini s Ubuntuom 24.04 LTS i pribl
 
 Na VM-u su portovi 8080 i 5432 vezani samo na `127.0.0.1`. Preglednik ne pristupa bazi izravno. Caddy javno blokira `/actuator` endpointove. Podaci baze i TLS certifikati ostaju u zasebnim Docker volumeima pri nadogradnji.
 
-Konfiguracija razmještaja nalazi se u [`compose.yaml`](../compose.yaml) i [`frontend/Caddyfile`](../frontend/Caddyfile). DuckDNS omogućuje naziv javne domene, a GitHub čuva izvorni kod i rezultate CI-ja. Vanjska prijava koristi [OpenID Connect](oidc.md). Resend i Stripe planirani su za daljnji razvoj.
+Konfiguracija razmještaja nalazi se u [`compose.yaml`](../compose.yaml) i [`frontend/Caddyfile`](../frontend/Caddyfile). DuckDNS omogućuje naziv javne domene, a GitHub čuva izvorni kod i rezultate CI-ja. Vanjska prijava koristi [OpenID Connect](oidc.md). Backend podržava [Resend](notifications.md) uz zasebno uključivanje. Stripe se razvija u [PR-u #102](https://github.com/ZG-Customs/ZG-Customs/pull/102).
 
 ![Slika 6.1. Razmještaj sustava ZG Customs](./assets/diagrams/6-1-zg-customs-DD.svg)
 
 **Slika 6.1. Razmještaj sustava ZG Customs** — [PlantUML izvor](./puml/6-1-zg-customs-DD.puml).
 
-Dijagram prikazuje dokumentirano stanje od 27. 10. 2026., a ne novu provjeru javnog servera. Planirane vanjske integracije nisu prikazane kao aktivne veze.
+Dijagram prikazuje konfiguraciju repozitorija i raspored rada od 31. 12. 2026. [Rezultati provjera](5-Ispitivanje.md) zasebno navode datume i opseg izvedenih provjera.
 
 ## 6.2 Lokalna instalacija i konfiguracija
 
@@ -43,12 +43,14 @@ Za rad izvan containera koriste se Java 21 i uključeni Maven Wrapper za backend
 | `WEB_HTTP_PORT`, `WEB_HTTPS_PORT` | Web portovi: lokalno 8088/8443, na serveru 80/443.                                                                                             |
 | `DB_URL`, `DB_USER`               | Backendova JDBC adresa i korisnik; Compose ih postavlja za internu Docker mrežu. Za razvoj iz IDE-a koriste se lokalna adresa i lokalni račun. |
 | `APP_VERSION`                     | Oznaka Docker imageova; skripta za objavu postavlja puni Git SHA. Lokalno je zadano `local`.                                                   |
+| `SPRING_PROFILES_ACTIVE`, `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET`, `OIDC_PUBLIC_URL`, `OIDC_SECURE_COOKIE` | [Vanjska prijava](oidc.md) s profilom `oidc`. |
+| `RESEND_ENABLED`, `RESEND_API_KEY`, `RESEND_FROM_ADDRESS`, `APP_PUBLIC_URL` | [Dostava e-pošte i poveznice u porukama](notifications.md). |
 
 Frontend poziva relativni `/api` na istom ishodištu. Nema zasebne varijable `VITE_API_BASE_URL` niti tajnih podataka baze u klijentskoj konfiguraciji.
 
 ### Baza i provjera rada
 
-Pri prvom pokretanju praznog PostgreSQL volumea [`init-app-user.sh`](../ops/postgres/init-app-user.sh) stvara aplikacijski račun bez superuser ovlasti. Backend zatim primjenjuje [Flyway migracije](../backend/src/main/resources/db/migration/). Početna migracija stvara tablicu vrsta servisa i četiri početna zapisa. Flyway evidentira primijenjene migracije; one se ne ponavljaju pri svakom pokretanju. Hibernate provjerava postojeću shemu.
+Pri prvom pokretanju praznog PostgreSQL volumea [`init-app-user.sh`](../ops/postgres/init-app-user.sh) stvara aplikacijski račun bez superuser ovlasti. Backend zatim primjenjuje [Flyway migracije](../backend/src/main/resources/db/migration/). Početna migracija stvara tablicu vrsta servisa i četiri početna zapisa. V2 uvodi račune, autoservise, vozila i rezervacije. V3 dodaje red poruka. Flyway evidentira primijenjene migracije; one se ne ponavljaju pri svakom pokretanju. Hibernate provjerava postojeću shemu.
 
 Nakon pokretanja cijelog sustava otvorite `http://localhost:8088` i provjerite prikaz četiriju vrsta servisa. `http://localhost:8080/actuator/health/readiness` treba vratiti stanje `UP`. Popis na stranici dohvaća se kroz Caddy i backend iz PostgreSQL-a, pa provjerava vezu svih triju dijelova. Uz konfiguriran OIDC može se demonstrirati unos, ponovni dohvat i arhiviranje vlastitog vozila.
 
@@ -67,7 +69,7 @@ Administrator priprema Ubuntu, Git, Docker s Composeom i SSH pristup te serverov
 1. Član tima razvija i provjerava promjene lokalno te otvara PR prema `main`.
 2. GitHub Actions [CI](../.github/workflows/ci.yml) provjerava testove, skripte, izgradnju oba imagea i rad aplikacije sa svježom testnom bazom.
 3. Nakon pregleda i mergea CI se izvršava i za točan commit na `main`.
-4. Serverov [`sync.py`](../ops/sync.py), pokrenut cronom svakih pet minuta, postavlja novu inačicu tek kad pronađe uspješan CI za taj commit.
+4. Serverov [`sync.py`](../ops/sync.py), pokrenut cronom svakih pet minuta dok VM radi, postavlja novu inačicu tek kad pronađe uspješan CI za taj commit.
 5. [`deploy.sh`](../ops/deploy.sh) izgradi imageove, izradi kopiju postojeće baze, pokrene containere i potvrdi njihovu spremnost prije zapisivanja `state/current-sha`.
 
 To je kontinuirano postavljanje nakon provjerenog mergea. Promjene samo u radnoj grani ne mijenjaju javnu aplikaciju. Automatizacija trenutačno uključuje i promjene dokumentacije na `main`; zamjena containera može kratko prekinuti dostupnost. Instalirane upravljačke skripte u `bin/` održavatelj ažurira zasebno nakon pregleda promjena u `ops/`.
@@ -76,7 +78,7 @@ To je kontinuirano postavljanje nakon provjerenog mergea. Promjene samo u radnoj
 
 - Svaki član kojem treba SSH koristi vlastiti Linux račun i javni ključ. [Upute za osobni pristup](team-access.md) opisuju već pripremljene račune i dodjelu zasebnih prava baze. Uobičajeni frontend i backend razvoj odvija se lokalno.
 - Administrator prati `state/current-sha`, zapise u `logs/` i stanje containera prema [uputama za upravljanje](deployment.md#upravljanje-i-sigurnosne-kopije). Linux račun `ivanbartol` ne ovisi o GitHub korisničkom imenu.
-- Kopije baze nastaju prije nadogradnji i svakodnevno u 03:30 UTC. Čuvaju se **samo na istom serveru**; kopiranje izvan servera i politika zadržavanja još se trebaju uspostaviti.
+- [Sigurnosne kopije](deployment.md#upravljanje-i-sigurnosne-kopije) nastaju prije nadogradnje postojeće baze i dnevno u 18:30 UTC. Redovite kopije ostaju na VM-u. Jedna je kopija 28. 12. prenesena izvan VM-a i probno obnovljena.
 - Obnova kopije prethodno je provjerena u zasebnoj testnoj bazi. Operativni vodič opisuje provjeru oporavka; automatski povrat migracija baze nije implementiran. `docker compose down -v` ne koristi se na zajedničkom serveru jer briše podatke.
 - Administrator aplikacije pregledava prijave autoservisa i odlučuje o njihovu odobrenju. Ta se uloga dodjeljuje odvojeno od Linux ovlasti.
 

@@ -1,6 +1,6 @@
 # 3. Obrasci uporabe
 
-Obrasci opisuju planirano ponašanje sustava ZG Customs. U pregledanom kodu implementiran je samo dohvat kataloga vrsta servisa; opisani poslovni tijekovi nisu potvrda dovršene implementacije.
+Obrasci prikazuju ciljani opseg sustava. U reviziji `3b93976` dostupni su katalog, prijava, upravljanje profilom, prijave autoservisa, članstva i evidencija vozila. Vlasnik može deaktivirati račun prema UC-23. Rezervacije i servisni postupci opisani su kao planirani tijekovi. [Popis implementiranih ruta](4-Arhitektura-i-oblikovanje.md#implementirane-api-rute) prikazuje granice trenutačnog API-ja.
 
 ## 3.1 Dijagram obrazaca uporabe
 

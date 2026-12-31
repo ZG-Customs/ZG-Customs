@@ -1,6 +1,6 @@
 # 5. Ispitivanje
 
-Ispitivanje M1 obuhvaća katalog, vanjske identitete, uloge, članstva, vozila i postavljanje. Rezultati CI-ja i provjera javne adrese navedeni su u odjeljku 5.3.
+Poglavlje razlikuje automatizirane testove u repozitoriju, planirane scenarije i datirane rezultate. Odjeljak 5.3 uključuje provjere nakon predaje M1.
 
 ## 5.1 Pristup ispitivanju
 
@@ -22,11 +22,24 @@ Ponovljivo lokalno pokretanje i priprema testne baze opisani su u [operativnom v
 | IT-04 | Poslati POST na katalog i dohvatiti `/actuator/env`.                                                  | HTTP 405 za nepodržano pisanje i 401 za anonimni pristup konfiguraciji backenda.           | `catalogDoesNotExposeUnauthenticatedWrites`                   |
 | IT-05 | Ponoviti prijavu ispitnim identitetom, odbiti callback i provjeriti ovlasti pri registraciji i odobravanju članstva. | Ponavljanje povezuje isti račun, odbijeni callback ne otvara sjednicu, a promjene zahtijevaju odgovarajuće ovlasti. | [AccountAccessIntegrationTests](../backend/src/test/java/hr/fer/zgcustoms/AccountAccessIntegrationTests.java) |
 | IT-06 | Unijeti vlastito vozilo, dohvatiti popis i arhivirati vozilo s rezervacijom. Pokušati pristup drugim računom. | Vlasnik vidi svoje aktivne zapise, arhiva čuva vezu s rezervacijom, a tuđi je zapis zaštićen. | [VehicleIntegrationTests](../backend/src/test/java/hr/fer/zgcustoms/VehicleIntegrationTests.java) |
+| IT-07 | Urediti vlastiti profil i poslati ID drugog računa. | Spremaju se dopuštena polja vlastitog računa. Nepodudaranje ID-a vraća 409. | `settingsAreScopedToTheSignedInAccount` |
+| IT-08 | Zatražiti deaktivaciju bez CSRF tokena, bez potvrde, kao administrator i kao potvrđeni vlasnik. | Samo zadnji zahtjev uspijeva. Sesija prestaje, zapis ostaje, a pristup profilu je odbijen. | `onlyConfirmedOwnerDeletionEndsAccessAndPreservesHistory` |
+| IT-09 | Simulirati prihvat, prolaznu i trajnu pogrešku Resenda te ponoviti ključ poruke. | Radnik ponavlja prolazne pogreške i izbjegava dvostruki unos. | [Testovi dostave](../backend/src/test/java/hr/fer/zgcustoms/notifications/NotificationDeliveryIntegrationTests.java) |
 | OP-01 | U testu odabira CI rezultata zadati uspješan push na main za točan commit te nepripadajuća izvođenja. | Samo odgovarajuće uspješno izvođenje dopušta postavljanje.                         | `test_accepts_only_successful_main_push_for_exact_commit`     |
 | OP-02 | Uz starije uspješno izvođenje zadati novije neuspješno ili nedovršeno ponovno izvođenje.              | Stari uspjeh ne dopušta postavljanje.                                              | `test_latest_failed_or_pending_rerun_blocks_previous_success` |
 | ST-01 | Pokrenuti `smoke_web.py` s osnovnim URL-om testnog Caddyja.                                           | Dostupni HTML, JavaScript i četiri kategorije; javni `/actuator/health` vraća 404. | [HTTP provjera](../tests/deployment/smoke_web.py)             |
+| ST-02 | U pregledniku spremiti profil, osvježiti prikaz, odustati od brisanja i zatim potvrditi brisanje testnog računa. Provjeriti i obrasce ostalih uloga. | Profil ostaje spremljen. Samo vlasnik ima mogućnost brisanja. | [Selenium sa simuliranim API-jem](../tests/selenium/test_owner_login.py) |
 
 Oznake identificiraju specifikacije provjera, ne rezultate novog izvođenja. Java metode nalaze se u povezanim integracijskim klasama, a Python metode u testu automatizacije.
+
+Za ST-02 pripremite Chrome te Python okruženje s paketima `pytest` i `selenium`. Iz korijena repozitorija pokrenite sljedeće naredbe.
+
+```bash
+(cd frontend && npm ci && npm run build)
+python3 -m pytest tests/selenium/test_owner_login.py
+```
+
+Test poslužuje lokalni `frontend/dist` i simulira API na povratnoj adresi. Za deaktivaciju koristi se isključivo testni račun.
 
 ### Planirane provjere poslovnih tijekova
 
@@ -55,10 +68,18 @@ Isti izvor bilježi raniju provjeru očuvanja podataka nakon ponovnog stvaranja 
 
 **20. 11. 2026.** [CI za df824b4](https://github.com/ZG-Customs/ZG-Customs/actions/runs/44817288193) uspješno je izvršio integracijske provjere IT-01–IT-06 nad PostgreSQL-om, izgradio aplikaciju i pokrenuo je sa svježom bazom. ST-01 je isti dan prošao i na javnoj adresi. [Operativni zapis](deployment.md#provjera-m1) navodi pojedinačne rezultate.
 
+### Provjere nakon M1
+
+| Datum | Provjera | Rezultat i granice |
+| --- | --- | --- |
+| 26. 12. 2026. | [CI za `3b93976`](https://github.com/ZG-Customs/ZG-Customs/actions/runs/51986882058) | Uspjeli su testovi backenda, izgradnja i provjera aplikacije u Composeu. Workflow ne pokreće ST-02. |
+| 28. 12. 2026. | Prijenos PostgreSQL kopije revizije `3b93976` na drugo računalo i obnova u praznoj bazi PostgreSQL 18 | SHA-256 se podudarao. `pg_restore` je završio bez pogreške. U shemi `public` pronađeno je 13 tablica uključujući Flyway, korisnički zapisi i uspješne migracije. Ostaje usporediti podatke i veze prema [#84](https://github.com/ZG-Customs/ZG-Customs/issues/84). |
+| 28.–30. 12. 2026. | Azure Activity Log, tri uzastopna dana | Sva tri pokretanja završila su između 17:00:40 i 17:00:50, a oslobađanja VM-a između 22:00:13 i 22:00:15 po zagrebačkom vremenu. Ti događaji sami ne potvrđuju dostupnost aplikacije ni dnevnu izradu kopije. |
+
 ## 5.4 Poznati nedostaci i ograničenja ispitivanja
 
 - Integracijski testovi koriste ispitne OIDC identitete. Ručni prolaz PT-01 sa stvarnim računom kod pružatelja ostaje otvoren.
 - HTTP provjera ne potvrđuje izvođenje Reacta, dostupnost tipkovnicom ni prilagodljivost prikaza. Za te zahtjeve potrebne su zasebne provjere preglednika.
-- Dostava e-pošte preko Resenda i naplata pretplate preko Stripea predviđene su za nastavak projekta.
-- Lokalna sigurnosna kopija ne štiti od gubitka cijelog servera; nisu dokumentirani rezultati oporavka s vanjske lokacije.
+- Testovi sa simuliranim Resendom ne potvrđuju primitak u stvarnom sandučiću. Stripe još nije na grani `main` u pregledanoj reviziji.
+- Probna obnova jedne prenesene kopije ne pokriva redovitu pohranu izvan VM-a ni potpunu usporedbu podataka.
 - Politika brisanja, konflikt termina, definicija trajanja servisa i primjena novih cijena još nisu dovoljno određeni za konačne rubne ispitne slučajeve.

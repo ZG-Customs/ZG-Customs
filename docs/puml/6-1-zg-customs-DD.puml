@@ -8,8 +8,7 @@
 ' Izvori:   docs/6-Postavljanje-instalacija-i-konfiguracija.md;
 '           docs/deployment.md; compose.yaml; frontend/Caddyfile;
 '           frontend/Dockerfile; backend/Dockerfile.
-' Status:   Dokumentirana početna inačica, provjerena u poglavlju 6 na datum
-'           27. 10. 2026.; dijagram nije nova provjera stanja javnog servera.
+' Status:   Konfiguracija projekta i raspored rada 31. 12. 2026.
 ' Praćenje: Portove, konfiguraciju i artefakte uskladiti pri promjeni topologije.
 '
 ' Diagram level: Physical Deployment Architecture
@@ -78,6 +77,7 @@ end note
 ' ==============================================================================
 
 cloud "Microsoft Azure" as Azure {
+    artifact "Logic App\nzg-customs-daily" as Daily
     node "Virtualna mašina\nUbuntu 24.04 LTS / približno 4 GB RAM-a" as VM <<virtual machine>> {
 
         node "Docker Engine / Compose\nmreža app" as Docker <<executionEnvironment>> {
@@ -152,6 +152,8 @@ Web --> TLSData : /data i /config
 
 AdminClient -[#darkorange]-> VM : SSH : 22\nosobni Linux račun i ključ
 
+Daily ..> VM : 17 h start / 22 h deallocate\nEurope/Zagreb, iznimka KeepOnUntil
+
 note left of VM
     Host 127.0.0.1:8080 -> backend:8080
     Host 127.0.0.1:5432 -> postgres:5432
@@ -172,7 +174,7 @@ Automation ..> DB : backup.sh / pg_dump\nprije nadogradnje i dnevno
 Automation --> Backups : zapis kopije na disk VM-a
 
 note bottom of Operations
-    sync.py provjerava main svakih pet minuta.
+    Dok VM radi, sync.py provjerava main svakih pet minuta.
     Postavlja se samo commit s uspješnim CI-jem.
     deploy.sh provjerava spremnost prije zapisa state/current-sha.
     Imageovi nastaju na VM-u; GitHub ne pokreće ulazni SSH deploy.
@@ -180,8 +182,8 @@ note bottom of Operations
 end note
 
 note bottom of Backups
-    Dnevna kopija: 03:30 UTC prema dokumentiranom postavljanju.
-    Kopije su na istom serveru; vanjska pohrana i zadržavanje
+    Dnevna kopija: 18:30 UTC dok VM radi.
+    Kopije su na istom serveru. Redoviti vanjski prijenos i rok čuvanja
     još nisu uspostavljeni. Automatski rollback migracija nije implementiran.
 end note
 
@@ -189,8 +191,8 @@ legend bottom
     Plavo: javni web promet. Zeleno: promet u Docker mreži.
     Narančasto: administracija i vanjska komunikacija automatizacije.
     Točkaste ovisnosti opisuju provjere i upravljanje, ne dodatne javne portove.
-    Početna inačica prikazuje katalog usluga iz baze.
-    OAuth, Resend i Stripe nisu povezani u dokumentiranoj inačici.
+    Backend koristi vanjsku prijavu (OIDC) uz konfiguriranog pružatelja.
+    Resend se uključuje zasebno. Stripe je izvan prikazane revizije.
 endlegend
 
 @enduml

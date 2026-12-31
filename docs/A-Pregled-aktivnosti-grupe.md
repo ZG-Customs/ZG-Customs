@@ -1,6 +1,6 @@
 # A. Pregled aktivnosti grupe
 
-Pregled organizacije rada, plana razvoja i ostvarenih doprinosa tima ZG Customs. Stanje zadataka provjereno je 20. 11. 2026.
+Pregled organizacije rada, plana razvoja i ostvarenih doprinosa tima ZG Customs. Pregled je dopunjen 31. 12. 2026. prema zatvorenim zadacima i spojenim promjenama na GitHubu.
 
 ## A.1 Evidencija sastanaka
 
@@ -42,11 +42,11 @@ Odgovornosti su navedene prema trenutačnim zaduženjima na GitHubu. Na zajedni�
 | 13. tjedan       | AS25 – Deliver the integrated final application and project demonstration; AS24 – Deliver cross-role system verification and acceptance evidence; AS23 – Deliver the final project documentation package.                                                                                                                                                                                     | AS25: RB, IB, JJ, PJ, MS, JS<br>AS24: RB, IB, JJ, PJ, MS, JS<br>AS23: RB, IB uz doprinose nositelja funkcionalnosti             | [AS25 / #30](https://github.com/ZG-Customs/ZG-Customs/issues/30); [AS24 / #29](https://github.com/ZG-Customs/ZG-Customs/issues/29); [AS23 / #28](https://github.com/ZG-Customs/ZG-Customs/issues/28)                                                                                                                                                                                                       |
 | 14. tjedan       | AS25 – Deliver the integrated final application and project demonstration; AS23 – Deliver the final project documentation package.                                                                                                                                                                                                                                                            | AS25: RB, IB, JJ, PJ, MS, JS<br>AS23: RB, IB uz doprinose nositelja funkcionalnosti                                             | [AS25 / #30](https://github.com/ZG-Customs/ZG-Customs/issues/30); [AS23 / #28](https://github.com/ZG-Customs/ZG-Customs/issues/28)                                                                                                                                                                                                                                                                         |
 
-**Kontrolne točke:** tjedni 1–3 obuhvaćaju zahtjeve, arhitekturu, prijavu, infrastrukturu i početne funkcionalnosti; tjedni 4–7 povezuju procese vlasnika, voditelja i servisera za javnu prvu iteraciju; tjedni 8–12 obuhvaćaju ponude, evidencije, povratne informacije, pretplate, administraciju i statistiku; tjedni 13–14 obuhvaćaju sustavsko ispitivanje, završnu dokumentaciju i javnu demonstraciju. Prva iteracija planirana je za 7. tjedan, a završna isporuka za 14. tjedan.
+**Kontrolne točke:** tjedni 1–3 obuhvaćaju zahtjeve, arhitekturu, prijavu, infrastrukturu i početne funkcionalnosti; tjedni 4–7 povezuju procese vlasnika, voditelja i servisera za javnu prvu iteraciju; tjedni 8–12 obuhvaćaju ponude, evidencije, povratne informacije, pretplate, administraciju i statistiku; tjedni 13–14 obuhvaćaju sustavsko ispitivanje, završnu dokumentaciju i javnu demonstraciju. Prva iteracija predana je 20. 11. 2026. Završna isporuka planirana je za 14. tjedan.
 
 ## A.3 Aktivnosti i doprinosi članova
 
-Pregled evidentiranih zatvorenih zadataka ažuriran je **20. 11. 2026.** i obuhvaća osam issuea označenih kao dovršeni. AS01 je nadređeni zadatak za AS01-01 i AS01-02; njihov se rad ne zbraja ponovno kroz nadređeni zadatak. Datum zatvaranja označava evidentirani završetak zadatka na GitHubu.
+Pregled za M1 ažuriran je **20. 11. 2026.** i obuhvaća osam issuea označenih kao dovršeni. AS01 je nadređeni zadatak za AS01-01 i AS01-02; njihov se rad ne zbraja ponovno kroz nadređeni zadatak. Datum zatvaranja označava evidentirani završetak zadatka na GitHubu.
 
 | Aktivnost ili rezultat                                                                                             | Član       | Sati (procjena / prijavljeno)         | Reprezentativni rezultat ili poveznica                                                                                                                                                                                                                                                                                                                                                       |
 | ------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -58,11 +58,26 @@ Pregled evidentiranih zatvorenih zadataka ažuriran je **20. 11. 2026.** i obuhv
 | AS04-01 – Implement external identity, registration and access control; zatvoreno 16. 11. 2026.                    | JJ, PJ     | 12                                    | [#36](https://github.com/ZG-Customs/ZG-Customs/issues/36); vanjska prijava, povezivanje identiteta, registracija prema ulozi i poslužiteljska kontrola pristupa.                                                                                                                                                                                                                             |
 | AS07-01 – Implement vehicle records and safe removal; AS07-02 – Build My Vehicles screens; zatvoreno 20. 11. 2026. | RB         | 4                                     | [AS07-01 / #43](https://github.com/ZG-Customs/ZG-Customs/issues/43), [AS07-02 / #44](https://github.com/ZG-Customs/ZG-Customs/issues/44); evidencija vozila i sučelje za pregled, dodavanje i arhiviranje vozila u sklopu [AS07 / #11](https://github.com/ZG-Customs/ZG-Customs/issues/11).                                                                                       |
 
+### Naknadno zatvoreni zadaci
+
+Datumi označavaju zatvaranje na GitHubu. Sati za ove stavke nisu procijenjeni u ovom pregledu.
+
+| Datum | Zadatak | Zaduženi |
+| --- | --- | --- |
+| 20. 11. 2026. | [#60 – objava i provjera M1](https://github.com/ZG-Customs/ZG-Customs/issues/60) | IB |
+| 10. 12. 2026. | [#37 – prijava po ulogama](https://github.com/ZG-Customs/ZG-Customs/issues/37) | JS, MS |
+| 10. 12. 2026. | [#11 – evidencija vozila](https://github.com/ZG-Customs/ZG-Customs/issues/11), nadređeni zadatak za AS07 | — |
+| 16. 12. 2026. | [#45 – dostava preko Resenda i predlošci](https://github.com/ZG-Customs/ZG-Customs/issues/45) | JJ |
+| 21. 12. 2026. | [#42 – profil i sučelje servisera](https://github.com/ZG-Customs/ZG-Customs/issues/42), [#51 – unos radova](https://github.com/ZG-Customs/ZG-Customs/issues/51), [#62 – dodatne ponude](https://github.com/ZG-Customs/ZG-Customs/issues/62) | MS |
+| 26. 12. 2026. | [#38 – postavke i deaktivacija računa](https://github.com/ZG-Customs/ZG-Customs/issues/38) | IB |
+
 ## A.4 Pregled promjena u repozitoriju
 
-**Razdoblje pregleda:** 15. 10. – 20. 11. 2026.
+**Razdoblje pregleda:** 15. 10. – 31. 12. 2026.
 
 - [PR #95](https://github.com/ZG-Customs/ZG-Customs/pull/95) povezao je prijavu sa stranicama korisničkih uloga. [PR #96](https://github.com/ZG-Customs/ZG-Customs/pull/96) i [PR #97](https://github.com/ZG-Customs/ZG-Customs/pull/97) uveli su vlasnički API i sučelje za vozila. Rino je u [PR-u #98](https://github.com/ZG-Customs/ZG-Customs/pull/98) ažurirao obrasce uporabe, veze sa zahtjevima i evidenciju aktivnosti.
+- [PR #99](https://github.com/ZG-Customs/ZG-Customs/pull/99) bilježi predaju M1. [PR #100](https://github.com/ZG-Customs/ZG-Customs/pull/100) dodaje red poruka i podršku za Resend.
+- [PR #101](https://github.com/ZG-Customs/ZG-Customs/pull/101) donosi sučelja vlasnika i servisera. [PR #103](https://github.com/ZG-Customs/ZG-Customs/pull/103) povezuje postavke profila za sve uloge i uvodi deaktivaciju vlasničkog računa.
 - [GitHub Contributors — generirani graf doprinosa](https://github.com/ZG-Customs/ZG-Customs/graphs/contributors)
 - [Povijest promjena grane main](https://github.com/ZG-Customs/ZG-Customs/commits/main/)
 

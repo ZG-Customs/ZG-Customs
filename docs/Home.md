@@ -8,23 +8,16 @@
 
 ## Pregled projekta
 
-**Cilj:** Omogućiti čitatelju koji prvi put vidi projekt da u dvije ili tri rečenice prepozna aplikaciju, njezine ciljane korisnike i glavnu svrhu.
+ZG Customs povezuje vlasnike vozila, servisere, voditelje autoservisa i administratore. [Opseg projekta](1-Projekt.md) opisuje cilj aplikacije, a [popis API ruta](4-Arhitektura-i-oblikovanje.md#implementirane-api-rute) pokazuje koje radnje podržava backend.
 
-ZG Customs povezuje vlasnike vozila, servisere i voditelje autoservisa. Prvi ciklus obuhvaća prijavu, evidenciju vlastitih vozila te odobravanje autoservisa i članstva.
-
-<details>
-<summary><strong>Sažet pregled projekta</strong></summary>
-
-Za projekt na temu CrisisMap sažet pregled može navesti građane kojima trebaju informacije o kriznim događajima povezane s njihovom lokacijom te cilj aplikacije da prijave kriznih događaja prikaže na karti. Funkcionalnost spomenite samo ako pripada odobrenom zadatku tima; bez dokaza nemojte tvrditi da aplikacija poboljšava odgovor hitnih službi. Ovo je primjer informativnog pregleda, a ne tekst za prepisivanje niti dokaz da je funkcionalnost ostvarena.
-
-</details>
+U odnosu na predaju M1 dodani su uređivanje profila, deaktivacija vlasničkog računa, sučelje servisera i podrška za slanje e-pošte. [Pregled implementacije od 31. 12. 2026.](frontend.md#sučelja-po-ulogama) razlikuje radnje povezane s bazom od oglednih prikaza.
 
 **Aplikacija i osnovno postavljanje:** [README repozitorija](../README.md#quick-start)<br>
-**Javno dostupna aplikacija:** pogledajte [README – Postavljanje](../README.md#deployment)
+**Javna aplikacija** · [zgcustoms.duckdns.org](https://zgcustoms.duckdns.org) · [raspored rada 17–22 h](deployment.md#raspored-vm)
 
 ## Članovi tima i uloge
 
-Ažurirani popis članova, njihovih GitHub profila i glavnih uloga ili doprinosa nalazi se u [README-u repozitoriju](../README.md#team-members).
+Ažurirani popis članova, njihovih GitHub profila i glavnih uloga ili doprinosa nalazi se u [README-u repozitorija](../README.md#team-members).
 
 ## Kazalo dokumentacije
 
@@ -44,7 +37,7 @@ Ažurirani popis članova, njihovih GitHub profila i glavnih uloga ili doprinosa
 | Kontrolna točka | Demonstracija | Video |
 | --- | --- | --- |
 | Iteracija 1 | [Javna aplikacija](https://zgcustoms.duckdns.org) · [PDF dokumentacije M1](deliverables/PROINZ26_G04.4_ZGC_v1.pdf) | — |
-| Završni pregled | [Poveznica na završnu inačicu projekta] | [Poveznica na video završne demonstracije, ako je snimljen] |
+| Završni pregled | [Priprema demonstracije #85](https://github.com/ZG-Customs/ZG-Customs/issues/85) i [završna objava #86](https://github.com/ZG-Customs/ZG-Customs/issues/86) | — |
 
 Dokumentacija se kontinuirano ažurira kako se aplikacija razvija.
 
@@ -53,29 +46,16 @@ Dokumentacija se kontinuirano ažurira kako se aplikacija razvija.
 **Način rada:** Članovi razvijaju promjene na radnim granama i spajaju ih u `main` kroz pull requestove.<br>
 **Praćenje trenutačnih zadataka i nedostataka:** [GitHub Issues](https://github.com/ZG-Customs/ZG-Customs/issues).
 
-<details>
-<summary><strong>Opis načina rada tima</strong></summary>
+## Operativne upute
 
-**Primjer — CrisisMap:**
-
-Navedite pristup koji tim stvarno koristi. Tim koji razvija CrisisMap može organizirati prijave, rad na karti i provjere kao GitHub Issues, jednom tjedno raspraviti prioritete i iznad postaviti poveznicu na svoju aktivnu ploču zadataka. Takav je konkretan opis procesa informativniji od tvrdnje da tim koristi „Scrum” ako zapravo ne primjenjuje njegove prakse. Stvarni tim treba navesti vlastiti ritam rada i odgovornosti; dokumentacija ne treba duplicirati ploču zadataka. Primjer opisuje mogući tijek rada (engl. workflow), a ne tvrdi da je objavljeni tim CrisisMapa radio upravo tako.
-
-</details>
+- [Razvoj, objava i oporavak baze](deployment.md) · [Pristup serveru](team-access.md)
+- [Frontend i domena](frontend.md) · [Vanjska prijava](oidc.md) · [E-mail obavijesti](notifications.md)
 
 ## Pravila dokumentacije
 
 Za ažuriranje projektnih dijagrama i preuzimanje generiranih SVG slika pogledajte [Upute za UML dijagrame](puml/Readme.md).
 
-Dokumentacija se sastoji od međusobno povezanih Markdown stranica. Obavezni UML dijagrami izrađuju se u PlantUML-u, uz PlantUML izvor u dokumentaciji sačuvajte i čitljivu sliku. Primjeri u ovom predlošku kolegija pokazuju kako nešto dokumentirati; nisu dio rezultata studentskog projekta.
-
-<details>
-<summary><strong>Izvori dijagrama i nastavni primjeri</strong></summary>
-
-Nastavni primjeri pretpostavljaju React/Vite klijentski dio, Node.js poslužiteljski dio, PostgreSQL, smještaj aplikacije na Renderu i Selenium WebDriver (JavaScript). Vaš tehnološki skup može biti drukčiji; u dokumentaciji opišite ono što stvarno koristite.
-
-Za obrazac uporabe podnošenja prijave kriznog događaja u CrisisMapu tim može čuvati UML izvor u `.puml` datoteci, prikazati odgovarajuću sliku na relevantnoj stranici dokumentacije te ažurirati oboje kada se interakcija promijeni. Koristite stvarni dijagram i stvarno postavljanje vlastitog projekta. Domena ili tehnologija prikazana u primjeru ne postaje zahtjev osim ako je dio odobrenog zadatka.
-
->Napomena o primjerima: Blokovi „Primjer — CrisisMap" nastavni su scenarij, a ne rezultat ičijeg projekta; ne prepisujte ih. U primjerima se koriste React, Node.js, PostgreSQL, Render i Selenium samo radi dosljednosti. Vaš stog može biti drukčiji (npr. Java/Spring); dokumentirajte ono što stvarno koristite.</details>
+Uz promjenu dijagrama ažurirajte PlantUML izvor i odgovarajući SVG. Za rezultate ispitivanja navedite datum, okruženje i reviziju. PDF prvog ciklusa ostaje zapis predane inačice.
 
 ## Akademski integritet, ponašanje i licenciranje
 
@@ -83,15 +63,13 @@ README repozitorija sadrži projektnu [izjavu o uporabi umjetne inteligencije](.
 
 ## Izjava o uporabi umjetne inteligencije
 
-<!-- UPUTA: Ovo je detaljan zapis uporabe umjetne inteligencije; README sadrži kratak sažetak i poveznicu na ovaj odjeljak. Unesite samo ono što se stvarno dogodilo i uklonite neupotrijebljene retke. Ako nije korišten nijedan alat generativne umjetne inteligencije, zamijenite cijeli odjeljak jednom rečenicom koja to jasno navodi. Svaki redak mora upućivati na stranicu, datoteku, zahtjev za uključivanje promjena (PR) ili zadatak. Nikada ne unosite pristupne podatke, osobne podatke ni tuđi zaštićeni sadržaj u alate umjetne inteligencije. -->
-
-Kratak sažetak: [README – Uporaba umjetne inteligencije](../README.md#ai-usage). Ovaj odjeljak bilježi koji su alati korišteni, za koju dokumentaciju ili kod te kako je tim provjerio rezultat. Slijedi FER-ova [pravila o primjerenoj uporabi umjetne inteligencije](https://www.fer.unizg.hr/_download/repository/Policy%20on%20the%20appropriate%20use%20of%20artificial%20intelligence%20at%20the%20faculty%20of%20electrical%20engineering%20and%20computing%5B1%5D.pdf).
+Sažetak je dostupan u [README-u](../README.md#ai-usage).
 
 ### Korišteni alati
 
 | Alat | Inačica ili model | Koristio/la | Glavna svrha |
 | --- | --- | --- | --- |
-| OpenAI Codex | — | Ivan Bartol | Priprema dokumentacije M1, ER dijagrama i PDF-a za predaju. |
+| OpenAI Codex | — | Ivan Bartol | Priprema dokumentacije M1, ER dijagrama i PDF-a za predaju, postavke računa, Azure i ažuriranje vodiča. |
 
 ### Opseg doprinosa umjetne inteligencije
 
@@ -99,42 +77,15 @@ Kratak sažetak: [README – Uporaba umjetne inteligencije](../README.md#ai-usag
 | --- | --- | --- | --- | --- |
 | Analiza zahtjeva, revizija 30. 10. 2026. | Preoblikovanje i provjera sljedivosti uz OpenAI Codex | Prijedlog objedinjavanja 28 funkcijskih zahtjeva u 16, razrada kriterija i prioriteta te mapa starih i novih oznaka. | Ivan Bartol zadao je povratnu informaciju asistentice, traženi opseg revizije i očuvanje nastavnih primjera. Pregled tima tek slijedi. | [Analiza zahtjeva](2-Analiza-zahtjeva.md) |
 | Predaja M1, 20. 11. 2026. | Priprema PDF-a i ER dijagrama uz OpenAI Codex | Sažetak dokumentacije, prijelom i fizički prikaz baze iz migracija. | Ivan Bartol zadao je opseg predaje i oznaku tima. ER model uspoređen je sa shemom u PostgreSQL-u, a tvrdnje o ispitivanjima sa zapisima CI-ja i javne provjere. | [PDF M1](deliverables/PROINZ26_G04.4_ZGC_v1.pdf) · [Ispitivanje](5-Ispitivanje.md) |
+| Postavke računa | Priprema koda i testova | Zajednički obrazac profila i potvrda deaktivacije. | Ivan Bartol zatražio je uređivanje podataka i provjerio ponašanje nakon objave. | [PR #103](https://github.com/ZG-Customs/ZG-Customs/pull/103) |
+| Infrastruktura i dokumentacija, prosinac 2026. | Pomoć pri konfiguraciji i provjeri | Raspored VM-a, provjera obnove, ažurirani opisi i dijagrami. | Ivan Bartol odredio je vrijeme rada i zatražio lokalne izmjene na pregled. | [Operativni vodič](deployment.md), [ispitivanje](5-Ispitivanje.md) |
 
 Ovaj popis još nije potpun. Ranija pomoć pri izradi dokumentacije i početne aplikacije navedena je u [sažetku README-a](../README.md#ai-usage); izostanak artefakta iz tablice ne znači da je izrađen bez pomoći umjetne inteligencije.
 
 ### Provjera generiranog sadržaja
 
-| Provjera | Kako je provedena | Dokaz |
-| --- | --- | --- |
-| Činjenična točnost | [Svaka tvrdnja o funkcionalnostima, ponašanju ili arhitekturi uspoređena je s pokrenutom aplikacijom i kodom] | [Imena pregledavatelja; poveznice na zahtjev za uključivanje promjena (PR) ili zadatak] |
-| Nema tvrdnji o neostvarenim funkcionalnostima | [Provjereno je da opisane funkcionalnosti, ispitivanja i rezultati stvarno postoje; planirani rad označen je kao planiran] | [Usporedba s odjeljkom 5.4 (Ispitivanje) i odjeljkom 7.1 (Zaključak)] |
-| Dosljednost s drugim stranicama | [Nazivi, ID-ovi i dijagrami provjereni su prema Analizi zahtjeva, Obrascima uporabe, Arhitekturi i oblikovanju te Ispitivanju] | [Kontrolni popis ili bilješka pregleda] |
-| Izvori dijagrama | [Generirani PlantUML je iscrtan, ispravljen i odgovara implementiranom sustavu] | [`.puml` datoteka i izrađena slika] |
-| Povjerljivi sadržaj | [Kako je tim osigurao da u upite ili dokumentaciju nisu unesene tajne, pristupni podaci ni osobni podaci] | [Primijenjeni postupak] |
+Za reviziju `3b93976` opisi su uspoređeni s kontrolerima, migracijama, sučeljem i CI konfiguracijom. [Rezultati](5-Ispitivanje.md) razdvajaju stvarna izvođenja od planiranih provjera. Pregled članova tima prije prihvaćanja izmjena ostaje zaseban korak.
 
-### Pogreške pronađene u izlazu umjetne inteligencije
+### Ispravci i ograničenja
 
-| Problem | Kako je pronađen | Rješenje |
-| --- | --- | --- |
-| [Netočna, izmišljena ili iz predloška preuzeta tvrdnja] | [Pregled, ispitivanje ili usporedba s aplikacijom] | [Ispravak s poveznicom] |
-
-<!-- UPUTA: Zabilježite stvarne ispravke ili napišite „Nisu utvrđene”. Općenita tvrdnja poput „sav tekst je pregledan” nije dokaz; dokaz su prethodne tablice. Tim mora moći objasniti svaku rečenicu koju objavi. -->
-
-<details>
-<summary><strong>Primjer zapisa uporabe umjetne inteligencije</strong></summary>
-
-**Primjer — CrisisMap:**
-
-| Stranica ili artefakt | Vrsta pomoći | Što je alat proizveo | Što je tim zadao i promijenio | Lokacija |
-| --- | --- | --- | --- | --- |
-| 3. Obrasci uporabe, UC-002 | Izrada nacrta | Prvu inačicu glavnog i alternativnih tijekova | Tim je zadao stvarna polja obrasca i uklonio granu prijave u sustav koja u aplikaciji ne postoji | Primjer PR #31 |
-| Sekvencijski dijagram, podnošenje prijave | Izvor dijagrama | Nacrt PlantUML-a | Tim je uskladio nazive sudionika s komponentama i uklonio korak slanja obavijesti koji nije implementiran | `diagrams/report-submission.puml` (primjer) |
-
-| Problem | Kako je pronađen | Rješenje |
-| --- | --- | --- |
-| U tekstu je stajalo da se obavijesti dostavljaju unutar jedne minute | Usporedba s Ispitivanjem (5.4): dostava nikada nije ispitana | Tvrdnja je uklonjena; obavijesti su navedene pod Budućim radom |
-| Nacrt je kopirao primjer zahtjeva F-005 iz predloška kao projektni zahtjev | Usporedba s vlastitim popisom zahtjeva tima | Zamijenjeno stvarnim zahtjevom tima |
-
-**Analiza primjera:** Svaki redak navodi stranicu ili datoteku, ono što je alat generirao i ono što je tim promijenio. Pogreške su tipične za generiranu dokumentaciju: funkcionalnost koja ne postoji i tekst predloška prikazan kao činjenica o projektu. Tvrdnje poput „AI je korišten svugdje” ili „sav tekst je pregledan” nije moguće provjeriti. Ovo je nastavni scenarij, a ne opis objavljenog projekta.
-
-</details>
+Pri usklađivanju dokumentacije uklonjeni su primjeri za drugi projekt i ispravljen zastarjeli opis kataloga kao jedine implementirane funkcije. Stari termin izrade kopije ostaje u datiranom zapisniku. Za pojedine starije navode nije utvrđeno jesu li potekli od alata ili člana tima.

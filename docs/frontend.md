@@ -1,6 +1,19 @@
 # Frontend i javna domena
 
-Početni frontend koristi React, TypeScript i Vite. Prikazuje naslovnu stranicu ZG Customs te vrste servisa dohvaćene iz Spring Boot API-ja. Sučelje vodi korisnike kroz vanjsku prijavu i radnje njihove uloge. Vlasnik može dodati, pregledati i arhivirati vozila. Naručivanje termina je planirano.
+React, TypeScript i Vite čine web-klijent. Naslovnica učitava katalog preko `GET /api/service-types`. [Raspored VM-a](deployment.md#raspored-vm) određuje kada je dostupna javna aplikacija.
+
+## Sučelja po ulogama
+
+| Uloga | Ulaz i dostupne radnje u reviziji `3b93976` |
+| --- | --- |
+| Vlasnik | `/login/user` → `/dashboard/owner`. Popis, dodavanje i arhiviranje vozila koriste `/api/vehicles`. Izbornik **Moj račun** otvara uređivanje osobnih podataka i potvrdu deaktivacije. |
+| Serviser | `/login/mechanic` → `/dashboard/mechanic`. Profil uključuje specijalizacije i prikaz članstva. |
+| Voditelj | `/login/manager`. Prijava autoservisa, uređivanje aktivnog profila i upravljanje članstvima. |
+| Administrator | Postojeći administratorski račun preko `/login/user`. Pregled prijava autoservisa, odluke i uređivanje profila. |
+
+[Zajednički obrazac](../frontend/src/auth/ProfileSettings.tsx) koristi [klijent za račune](../frontend/src/auth/accountApi.ts). Za izmjene dohvaća CSRF token i uz podatke šalje ID otvorenog računa.
+
+**Granice demonstracije.** [Vlasnički pregled](../frontend/src/dashboard/owner/OwnerDashboard.tsx) prikazuje ogledne servise i dodatnu ponudu čak i kada korisnik nema vozila. [Klijent servisera](../frontend/src/dashboard/mechanic/mechanicServicesApi.ts) očekuje `/api/services`. Odgovarajući kontroleri za naloge, radove i ponude još nedostaju u toj reviziji.
 
 ## Lokalni razvoj
 
@@ -35,11 +48,11 @@ Preglednik → Caddy (React datoteke i HTTPS)
                    └→ /api/* → Spring Boot → PostgreSQL
 ```
 
-Razvojni Vite poslužitelj ne koristi se za javno posluživanje aplikacije. Za promjenu frontenda izrađuje se novi Docker image, jednako kao za backend. Oba imagea označena su Git commitom i objavljuju se zajedno nakon pregleda PR-a i uspješnog CI-ja na `main`. Server provjerava novu inačicu svakih pet minuta, nakon čega slijedi izgradnja i zamjena containera. Frontend developer za taj postupak ne treba SSH pristup serveru.
+Razvojni Vite poslužitelj ne koristi se za javno posluživanje aplikacije. Za promjenu frontenda izrađuje se novi Docker image, jednako kao za backend. Oba imagea označena su Git commitom i objavljuju se zajedno nakon pregleda PR-a i uspješnog CI-ja na `main`. Dok radi, server provjerava novu inačicu svakih pet minuta, nakon čega slijedi izgradnja i zamjena containera. Frontend developer za taj postupak ne treba SSH pristup serveru.
 
 ## Azure i DuckDNS
 
-Aplikacija je dostupna na **[https://zgcustoms.duckdns.org](https://zgcustoms.duckdns.org)**. A zapis domene pokazuje na javnu IP adresu Azure VM-a. Na serveru su u privatnoj `~/apps/zg-customs/.env` postavljene ove vrijednosti; za lokalni razvoj zadržavaju se zadane vrijednosti iz `.env.example`:
+Javna adresa aplikacije je **[https://zgcustoms.duckdns.org](https://zgcustoms.duckdns.org)**. A zapis domene pokazuje na javnu IP adresu Azure VM-a. Na serveru su u privatnoj `~/apps/zg-customs/.env` postavljene ove vrijednosti; za lokalni razvoj zadržavaju se zadane vrijednosti iz `.env.example`:
 
 ```dotenv
 SITE_ADDRESS=zgcustoms.duckdns.org
@@ -50,7 +63,7 @@ WEB_HTTPS_PORT=443
 
 Za javno postavljanje Azure NSG mora dopuštati dolazni TCP promet na portovima `80` i `443`; za postojeći server to je već omogućeno. Ako je Ubuntu firewall uključen, isto treba dopustiti i ondje. Caddy automatski pribavlja i obnavlja TLS certifikat te HTTP preusmjerava na HTTPS. Certifikati se čuvaju u volumeu `zg-customs_caddy_data`, koji treba očuvati pri nadogradnjama.
 
-PostgreSQL `5432` i izravni backend `8080` ostaju vezani na `127.0.0.1`. Javni Caddy ne prosljeđuje `/actuator` endpointove. Prije dodavanja korisničkih podataka i operacija pisanja treba implementirati autentifikaciju i autorizaciju u backendu.
+PostgreSQL `5432` i izravni backend `8080` ostaju vezani na `127.0.0.1`. Javni Caddy ne prosljeđuje `/actuator` endpointove. Spring Security obrađuje prijavu i CSRF zaštitu. Backend provjerava ulogu i pripadnost podataka za zaštićene radnje.
 
 Ako administrator naknadno promijeni te varijable u serverovoj `.env`, promjene se ne primjenjuju same. Za ponovno stvaranje samo web containera postojeće objavljene inačice koristi se:
 

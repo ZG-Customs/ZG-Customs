@@ -4,7 +4,7 @@
 
 ZG Customs razvija šesteročlani studentski tim u sklopu kolegija [Programsko inženjerstvo](https://www.fer.unizg.hr/predmet/proinz) na Fakultetu elektrotehnike i računarstva Sveučilišta u Zagrebu, u akademskoj godini **2026./2027.** Projekt se temelji na zadanoj temi **AutoServis**, autorice Ede Jovičić.
 
-> **Prvi ciklus (M1).** Aplikacija podržava vanjsku prijavu, odobravanje autoservisa i članstva servisera te unos, pregled i arhiviranje vlastitih vozila. Javni katalog prikazuje četiri vrste servisa.
+> **Stanje 31. 12. 2026.** [Revizija `3b93976`](https://github.com/ZG-Customs/ZG-Customs/commit/3b93976404f466d6a93e780e10ec3dd4a88645e2) podržava javni katalog, vanjsku prijavu, odobravanje autoservisa i članstva, evidenciju vozila te uređivanje profila. Vlasnik može deaktivirati svoj račun. Backend sadrži red za slanje obavijesti preko Resenda. Rezervacije, radni nalozi i naplata još nemaju cjelovit tijek u ovoj reviziji.
 
 ## Opis aplikacije
 
@@ -12,14 +12,14 @@ ZG Customs povezuje vlasnike vozila, servisere i voditelje autoservisa kroz zaje
 
 ### Korisničke uloge
 
-| Uloga u aplikaciji | Planirane mogućnosti |
+| Uloga u aplikaciji | Ciljani opseg po ulozi |
 | --- | --- |
 | **Vlasnik vozila** | Evidencija vlastitih vozila, zahtjev za termin, praćenje statusa, prihvaćanje ili odbijanje dodatnih radova, pregled računa i povijesti, preuzimanje potvrde te ocjenjivanje servisa. |
 | **Serviser** | Profil sa specijalizacijom i pripadnošću autoservisu, pregled dodijeljenih zahtjeva, evidencija radova, dijelova, vremena i napomena, izrada dodatnih ponuda te unos konačnog troška. |
 | **Voditelj autoservisa** | Upravljanje serviserima i rasporedom, dodjela zahtjeva, pregled servisne povijesti unutar vlastitog autoservisa i statistike poslovanja. |
 | **Administrator platforme** | Upravljanje korisnicima i autoservisima, deaktivacija korisničkih računa, određivanje cijene pretplate i pregled osnovnih podataka o korištenju platforme. |
 
-### Ključne planirane funkcionalnosti
+### Funkcionalni zahtjevi projekta
 
 - **Prijava i korisnički profili:** autentifikacija putem vanjskog pružatelja identiteta uz OpenID Connect / OAuth 2.0, uz unos kontaktnih podataka i podataka o autoservisu prema ulozi.
 - **Vozila i termini:** unos registarske oznake, marke, modela, godine proizvodnje i kilometraže te slanje zahtjeva za odabranu vrstu servisa i željeni termin.
@@ -29,24 +29,24 @@ ZG Customs povezuje vlasnike vozila, servisere i voditelje autoservisa kroz zaje
 - **Organizacija autoservisa:** raspored termina, dodjela servisera i pregled broja servisa prema vrsti, prosječnog trajanja te ukupne vrijednosti usluga.
 - **Pretplate i administracija:** mjesečna pretplata autoservisa plaćena kreditnom karticom te upravljanje platformom kroz administratorsku ulogu.
 
-Predviđeni statusi servisnog zahtjeva su: **zatražen**, **potvrđen**, **vozilo zaprimljeno**, **servis u tijeku**, **čeka odobrenje**, **završen** i **otkazan**. Dopušteni prijelazi između statusa razradit će se u analizi zahtjeva i modelima ponašanja.
+Predviđeni statusi servisnog zahtjeva su: **zatražen**, **potvrđen**, **vozilo zaprimljeno**, **servis u tijeku**, **čeka odobrenje**, **završen** i **otkazan**. Prijelaze opisuje [model ponašanja](docs/4-Arhitektura-i-oblikovanje.md).
 
-Detaljan opseg, zahtjevi, obrasci uporabe, arhitektura i rezultati ispitivanja vodit će se u [projektnoj dokumentaciji](docs/Home.md). Dokumentacija se postupno dopunjuje i usklađuje s implementacijom; preostale predloške tim treba prilagoditi projektu.
+[Projektna dokumentacija](docs/Home.md) povezuje zahtjeve, obrasce uporabe, implementirane API rute i rezultate ispitivanja.
 
 <a id="deployment"></a>
 
 ## Postavljanje (deployment)
 
-**Javno postavljanje.** Aplikacija je dostupna preko HTTPS-a na Azureu. Javne provjere od 20. 11. 2026. i rezultat CI-ja za isti dan navedeni su u [operativnom zapisu](docs/deployment.md#provjera-m1).
+**Radno vrijeme javne aplikacije je svaki dan od 17 do 22 sata po zagrebačkom vremenu.** Azure u 17 sati pokreće virtualni stroj. Spremnicima treba vremena za pokretanje. Za laboratorijske vježbe i obranu održavatelj može [produljiti rad](docs/deployment.md#raspored-vm).
 
 | Podatak | Trenutačno stanje |
 | --- | --- |
 | Domena | [zgcustoms.duckdns.org](https://zgcustoms.duckdns.org) |
 | Platforma za hosting | Microsoft Azure, Ubuntu 24.04 LTS i Docker Compose. |
 | Pristup demonstraciji | Katalog je javan. Za evidenciju vozila prijavite se kao vlasnik preko vanjskog pružatelja identiteta. |
-| Ograničenja postavljene inačice | Rezervacije, radni nalozi, e-pošta i naplata pretplate planirani su za nastavak projekta. |
+| Ograničenja demonstracije | Primjeri servisa i ponuda u pregledu vlasnika koriste ogledne podatke. Popis vozila i profil dohvaćaju se iz baze. |
 
-**Demonstracija M1.** Prijavite se kao vlasnik, dodajte ogledno vozilo i osvježite stranicu. Zatim arhivirajte to vozilo i provjerite da je uklonjeno iz aktivnog popisa.
+**Demonstracija.** Prijavite se kao vlasnik. U izborniku **Moj račun → Osobni podaci** uredite kontakt, spremite ga i provjerite nakon osvježavanja. Dodajte ogledno vozilo pa ga arhivirajte i provjerite aktivni popis.
 
 Detalji infrastrukture, konfiguracije i objave opisani su u [vodiču za postavljanje, instalaciju i konfiguraciju](docs/6-Postavljanje-instalacija-i-konfiguracija.md).
 
@@ -61,7 +61,7 @@ git clone git@github.com:ZG-Customs/ZG-Customs.git
 cd ZG-Customs
 ```
 
-Za pokretanje frontenda, backenda i baze potreban je Docker s Composeom:
+Za pokretanje trebaju Docker s Composeom te Bash i OpenSSL za [pripremu lokalne konfiguracije](scripts/Readme.md). Pri prvom pokretanju iz korijena projekta izvršite sljedeće naredbe.
 
 ```bash
 bash scripts/init-env.sh
@@ -70,28 +70,30 @@ docker compose up -d --build --wait
 
 Frontend: `http://localhost:8088`. API: `http://localhost:8080/api/service-types`. Provjera spremnosti: `http://localhost:8080/actuator/health/readiness`.
 
+Za sljedeća pokretanja preskočite inicijalizaciju postojeće `.env`. Katalog radi bez vanjskih usluga. Za rad s korisničkim računima slijedite [upute za OIDC](docs/oidc.md).
+
 [Upute za lokalni razvoj, Windows, SSH tunel, bazu i Azure postavljanje](docs/deployment.md) opisuju konfiguraciju, migracije, testiranje i nadogradnje. Za Java razvoj izvan containera koristi se Java 21 i uključeni Maven Wrapper. [React, Vite i javna domena](docs/frontend.md) opisuje frontend razvoj uz Node.js 24 i razliku između razvojnog poslužitelja i objave aplikacije.
 
 U repozitorij se ne pohranjuju lozinke, privatni SSH ključevi ni pristupni tokeni. Upute za konfiguraciju trebaju sadržavati nazive potrebnih varijabli i ogledne vrijednosti.
 
 ## Tehnologije
 
-Početna inačica koristi React / TypeScript / Vite, Java 21 / Spring Boot 4.1.2, PostgreSQL 18.6, Caddy, Docker Compose i Azure Ubuntu. Tim treba uskladiti odabir i opseg s asistenticom.
+Aplikacija koristi React, TypeScript, Vite, Javu 21, Spring Boot 4.1.2, PostgreSQL 18.6, Caddy i Docker Compose na Ubuntu virtualnom stroju u Azureu.
 
-| Predložena tehnologija ili alat | Uloga u projektu | Razlog razmatranja |
+| Tehnologija ili alat | Uloga u projektu | Razlog odabira |
 | --- | --- | --- |
 | **Java / Spring Boot** | Poslužiteljski dio, poslovna pravila i API aplikacije. | Većina tima najbolje poznaje Javu; prikladna je za objektno oblikovanje domene vozila, servisnih zahtjeva i ponuda. |
 | **React / TypeScript** | Korisničko sučelje za vlasnike vozila, zaposlenike autoservisa i administratora. | Omogućuje organizaciju obrazaca, popisa i prikaza statusa kroz ponovno uporabive komponente. |
 | **PostgreSQL** | Pohrana korisnika, vozila, autoservisa, zahtjeva i servisne povijesti. | Domenski podaci imaju jasne odnose i zahtijevaju dosljednost povezanih zapisa. |
 | **Docker / Docker Compose** | Ujednačeno pokretanje aplikacije i baze podataka. | Olakšava usklađivanje razvojnog okruženja članova tima i poslužitelja. |
-| **Microsoft Azure / Ubuntu** | Javno postavljanje aplikacije. | Omogućuje zasebno poslužiteljsko okruženje; tim treba preuzeti konfiguraciju i održavanje. |
+| **Microsoft Azure / Ubuntu** | Javno postavljanje aplikacije. | Tim upravlja rasporedom rada VM-a, konfiguracijom i objavama. |
 | **GitHub Actions** | Automatizirani testovi i izgradnja aplikacije. | Provjerava backend na stvarnoj testnoj bazi, gradi frontend i backend te provjerava cijelu aplikaciju kroz Caddy. Server zasebno postavlja odobreni `main` nakon uspješnog CI-ja. |
 
-**Vanjske integracije predviđene zadatkom:**
+### Vanjske integracije
 
-- Pružatelj identiteta za prijavu: **OAuth 2.0 (protokol za integraciju s pružateljem identiteta)**.
-- Usluga za e-mail obavijesti: **Resend**.
-- Usluga za kartičnu naplatu pretplate: **Stripe**.
+- [OpenID Connect](docs/oidc.md) omogućuje vanjsku prijavu nakon konfiguracije pružatelja.
+- [Resend](docs/notifications.md) ima predloške i pozadinsku obradu poruka. Slanje je zadano isključeno.
+- Stripe je u [PR-u #102](https://github.com/ZG-Customs/ZG-Customs/pull/102), izvan navedene revizije `main` grane.
 
 <a id="team-members"></a>
 
@@ -121,7 +123,7 @@ Promjene se razvijaju u granama oblika `<vrsta>/<oznaka-člana>-<zadatak>`, prim
 
 Izravni push u `main` nije dopušten. Nove izmjene nakon odobrenja zahtijevaju ponovni pregled. Uz promjenu funkcionalnosti ažuriraju se pripadajuća dokumentacija i testovi.
 
-**Evidencija zadataka i sastanci:** **[DOPUNITI: ploča zadataka i ritam sastanaka; predložen je GitHub Issues]**.
+[GitHub Issues](https://github.com/ZG-Customs/ZG-Customs/issues) služi za praćenje zadataka. [Pregled aktivnosti](docs/A-Pregled-aktivnosti-grupe.md) sadrži plan rada i poveznice na zapisnike.
 
 Projektna dokumentacija održava se u direktoriju [`docs/`](docs/), a [PDF dokumentacije prvog ciklusa](docs/deliverables/PROINZ26_G04.4_ZGC_v1.pdf) nalazi se u `docs/deliverables/`.
 
@@ -129,7 +131,7 @@ Projektna dokumentacija održava se u direktoriju [`docs/`](docs/), a [PDF dokum
 
 ## Licenca
 
-**Licenca aplikacije ZG Customs:** još nije odabrana. **[DOPUNITI nakon dogovora tima]**.
+Licenca aplikacije ZG Customs još nije odabrana.
 
 Postojeća datoteka [`LICENSE`](LICENSE) odnosi se na dokumentacijski predložak kolegija autora Vlade Sruka, pod licencom **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**. Ona ne određuje automatski licencu studentske aplikacije.
 
@@ -141,7 +143,7 @@ Kod trećih strana, slike, ikone i drugi uključeni sadržaji zadržavaju vlasti
 
 Pri radu na projektu primjenjuju se FER-ova [pravila o primjerenoj uporabi umjetne inteligencije](https://www.fer.unizg.hr/_download/repository/Policy%20on%20the%20appropriate%20use%20of%20artificial%20intelligence%20at%20the%20faculty%20of%20electrical%20engineering%20and%20computing%5B1%5D.pdf).
 
-**Dosadašnja uporaba:** OpenAI Codex korišten je kao pomoć pri razradi početnog plana, izradi README-a te pripremi početne React stranice, Spring Boot backenda, migracije baze, testova, Docker/Caddy konfiguracije i skripti za Azure postavljanje.
+**Dosadašnja uporaba:** OpenAI Codex korišten je kao pomoć pri razradi početnog plana, izradi README-a te pripremi početne privremene React stranice, migracije baze, testova, Docker/Caddy konfiguracije i skripti za Azure postavljanje. Codex/Claude Code korišten je i pri usklađivanju dokumentacije.
 
 Svaki član tima osobno pregledava sav kod koji je uz pomoć AI-ja napisao ili izmijenio u dijelu projekta na kojem radi. Prije prihvaćanja promjene pregledava i rezultate provjera. Najviše takvih pregleda obavljaju voditelj tima Rino Bago te Ivan Bartol.
 
@@ -155,7 +157,7 @@ Od članova tima očekuju se konstruktivna komunikacija, odgovorno izvršavanje 
 
 Repozitorij sadrži [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), koji treba dopuniti kontaktom za prijavu problema.
 
-**Kontakt za pitanja i podršku:** **[DOPUNITI: kontakt voditelja ili dogovoreni kanal tima]**.
+Za pitanja o projektu koristite [GitHub Issues](https://github.com/ZG-Customs/ZG-Customs/issues). Ne objavljujte privatne podatke, ključeve ni kopije baze.
 
 ---
 

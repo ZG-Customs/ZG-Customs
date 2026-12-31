@@ -1,6 +1,6 @@
 # 4. Arhitektura i oblikovanje
 
-ZG Customs ima React/TypeScript klijent, Spring Boot poslužitelj i PostgreSQL bazu. M1 obuhvaća katalog, prijavu, račune, članstva i evidenciju vozila. Dijagrami poslovne domene predstavljaju planirano proširenje; fizički razmještaj opisan je u [poglavlju 6](6-Postavljanje-instalacija-i-konfiguracija.md).
+ZG Customs ima React/TypeScript klijent, Spring Boot poslužitelj i PostgreSQL bazu. M1 obuhvaća katalog, prijavu, račune, članstva i evidenciju vozila. Nakon M1 dodani su uređivanje profila, deaktivacija vlasnika i obrada e-pošte. Dijagrami poslovne domene predstavljaju planirano proširenje; fizički razmještaj opisan je u [poglavlju 6](6-Postavljanje-instalacija-i-konfiguracija.md).
 
 ## 4.1 Ključne arhitekturne odluke
 
@@ -25,17 +25,17 @@ ZG Customs ima React/TypeScript klijent, Spring Boot poslužitelj i PostgreSQL b
 | Vozila | Vlasnički API i PostgreSQL podržavaju unos, pregled i arhiviranje. |
 | Rezervacije i servisi  | Planirani termini, dodjele, radovi, ponude i ocjene.                                         |
 | Dokumenti i statistika | Planirani račun, izvoz termina i agregirani pregledi.                                        |
-| Pretplate i obavijesti | Planirane integracije Stripea i Resenda.                                                     |
+| Pretplate i obavijesti | Resend ima pozadinskog radnika i trajni red. Stripe još nije uključen u reviziju `3b93976`. |
 
-Trajni red obavijesti u dijagramu predstavlja prijedlog transakcijskog outbox obrasca: poslovna promjena i zapis za slanje spremaju se zajedno, a radnik naknadno šalje poruku. Ovaj mehanizam nije implementiran. Potpisani Stripe webhook predviđa provjeru izvora događaja i sprječavanje ponovljene obrade.
+[`NotificationService.enqueue`](../backend/src/main/java/hr/fer/zgcustoms/notifications/NotificationService.java) sprema poruku u transakciji, a radnik je naknadno šalje preko Resenda. Poslovni moduli još ne pozivaju tu metodu. [Integracijski test](../backend/src/test/java/hr/fer/zgcustoms/notifications/NotificationDeliveryIntegrationTests.java) koristi simulirani Resend. Provjera potpisa Stripe događaja pripada planiranom tijeku pretplata.
 
 ## 4.3 Model podataka i oblikovanje razreda
 
 ### 4.3.1 ER dijagram i model podataka
 
-![ER dijagram PostgreSQL baze ZG Customs s 11 tablica i 14 veza stranih ključeva](./assets/diagrams/4-3-1-zg-customs-ER.svg)
+![ER dijagram PostgreSQL baze ZG Customs s 12 aplikacijskih tablica i 14 veza stranih ključeva](./assets/diagrams/4-3-1-zg-customs-ER.svg)
 
-**Slika 4.3.1. Fizički model baze nakon migracija V1 i V2.** [Otvori cijeli dijagram](./assets/diagrams/4-3-1-zg-customs-ER.svg) · [PlantUML izvor](./puml/4-3-1-zg-customs-ER.puml)
+**Slika 4.3.1. Fizički model baze nakon migracija V1–V3.** [Otvori cijeli dijagram](./assets/diagrams/4-3-1-zg-customs-ER.svg) · [PlantUML izvor](./puml/4-3-1-zg-customs-ER.puml)
 
 Svaki okvir predstavlja tablicu. Oznake `PK`, `FK` i `UQ` označavaju primarni ključ, strani ključ i jedinstven stupac. Dvije oznake `PK` u istoj tablici označavaju složeni primarni ključ. Zvjezdica označava obvezan stupac. Na krajevima veze kružić označava nulu, crtica jedan, a račva više zapisa.
 
@@ -45,7 +45,9 @@ Svaki okvir predstavlja tablicu. Oznake `PK`, `FK` i `UQ` označavaju primarni k
 - **Vozilo i rezervacija.** Svako vozilo pripada jednom vlasniku. Rezervacija povezuje vozilo s jednim autoservisom i jednom vrstom servisa te može imati više prijedloga zamjenskog termina. Arhiviranje vozila postavlja `archived_at` i čuva postojeće veze s rezervacijama.
 - **Katalog vrsta servisa.** Tablica `service_types` sadrži jedinstvenu obveznu šifru (do 32 znaka), obvezan naziv (do 100 znakova) i obvezan opis (do 500 znakova). Početna migracija unosi redovni servis, zamjenu guma, popravak kočnica i dijagnostiku.
 
-Izvori sheme su [V1 – katalog vrsta servisa](../backend/src/main/resources/db/migration/V1__create_service_types.sql) i [V2 – računi, autoservisi, vozila i rezervacije](../backend/src/main/resources/db/migration/V2__baza.sql).
+- **Red obavijesti.** [V3 – e-pošta](../backend/src/main/resources/db/migration/V3__create_email_notifications.sql) dodaje `email_notifications` bez stranih ključeva. Jedinstveni `deduplication_key` sprečava dvostruki unos. Radnik prati status, broj pokušaja i sljedeći termin slanja. Tehnička tablica `flyway_schema_history` izostavljena je iz dijagrama.
+
+Prethodne migracije su [V1 – katalog vrsta servisa](../backend/src/main/resources/db/migration/V1__create_service_types.sql) i [V2 – računi, autoservisi, vozila i rezervacije](../backend/src/main/resources/db/migration/V2__baza.sql).
 
 ### 4.3.2 Reprezentativni UML dijagram razreda
 
@@ -125,6 +127,7 @@ Sljedeće rute definirane su u trenutačnom backend kodu. Popis potvrđuje imple
 | `GET /api/auth/csrf` | [OnboardingController](../backend/src/main/java/hr/fer/zgcustoms/accounts/OnboardingController.java) |
 | `GET /api/me` | [OnboardingController](../backend/src/main/java/hr/fer/zgcustoms/accounts/OnboardingController.java) |
 | `PATCH /api/me` | [OnboardingController](../backend/src/main/java/hr/fer/zgcustoms/accounts/OnboardingController.java) |
+| `DELETE /api/me` | [OnboardingController](../backend/src/main/java/hr/fer/zgcustoms/accounts/OnboardingController.java) |
 | `POST /api/auth/register` | [OnboardingController](../backend/src/main/java/hr/fer/zgcustoms/accounts/OnboardingController.java) |
 | `GET /api/workshops` | [OnboardingController](../backend/src/main/java/hr/fer/zgcustoms/accounts/OnboardingController.java) |
 | `POST /api/workshops/{id}/membership-requests` | [OnboardingController](../backend/src/main/java/hr/fer/zgcustoms/accounts/OnboardingController.java) |
@@ -142,13 +145,15 @@ Sljedeće rute definirane su u trenutačnom backend kodu. Popis potvrđuje imple
 
 Spring Security dodatno obrađuje `GET /api/auth/login/external`, `GET /api/auth/callback/external` i `POST /api/auth/logout`. Prijava i callback dostupni su uz konfiguriran OAuth 2.0 / OpenID Connect klijent; odjava završava lokalnu sjednicu. Za izmjene podataka koristi se CSRF zaštita. [SecurityConfig](../backend/src/main/java/hr/fer/zgcustoms/accounts/SecurityConfig.java) definira ove rute i pravila pristupa.
 
-Vozila trenutačno podržavaju popis, unos i arhiviranje; ruta za uređivanje vozila nije implementirana. Rute za rezervacije, izvođenje servisa, dodatne ponude, račune, ocjene, statistiku, Resend i Stripe još nisu implementirane u pregledanim kontrolerima. Dijagrami API-ja prikazuju planirani opseg; stanje PENDING odnosi se na prijavu autoservisa, dok odobreni autoservis ima stanje ACTIVE.
+Za `PATCH /api/me` sučelje šalje `expectedAccountId`. Ako se račun u sesiji u međuvremenu promijenio, poslužitelj vraća 409. Za `DELETE /api/me` obvezni su podudarni ID i potvrda aktivnog vlasnika. Poslužitelj postavlja status `DEACTIVATED` i prekida sesiju. [UC-23](3-Obrasci-uporabe.md) opisuje zadržavanje podataka.
+
+Vozila podržavaju popis, unos i arhiviranje. Uređivanje vozila, rezervacije, radni nalozi, dodatne ponude, računi, ocjene, statistika i Stripe nemaju dovršene rute u ovoj reviziji. Resend koristi izlazne HTTP pozive iz pozadinskog radnika. Dijagrami poslovnih API-ja prikazuju ciljani opseg.
 
 ## 4.7 Arhitekturni rizici i tehnički dug
 
 | Rizik ili nedovršeni dio                           | Posljedica                                                                                           |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Jedna VM i lokalne kopije                          | Kvar domaćina može zahvatiti aplikaciju i sigurnosne kopije; vanjska pohrana još nije uspostavljena. |
+| Jedna VM i lokalne kopije | Dnevne kopije dijele disk sa sustavom. Jednokratni prijenos kopije na drugo računalo ne osigurava redovitu vanjsku pohranu. |
 | Ovlasti budućih poslovnih ruta                 | Pri uvođenju rezervacija i radnih naloga treba provjeriti vlasništvo i pripadnost autoservisu.                       |
 | Neusuglašena pravila brisanja, termina i pretplata | Implementacija i ispitivanja tih rubnih slučajeva ovise o dodatnim odlukama.                         |
 | Migracije bez automatskog povrata                  | Vraćanje starog aplikacijskog imagea ne vraća prethodnu shemu baze.                                  |
