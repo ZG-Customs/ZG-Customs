@@ -40,8 +40,9 @@ jobs:
           cache-dependency-path: backend/pom.xml
       - name: Check deployment scripts
         run: |
-          bash -n scripts/init-env.sh ops/deploy.sh ops/backup.sh ops/prepare-team-accounts.sh ops/postgres/init-app-user.sh
-          shellcheck scripts/init-env.sh ops/deploy.sh ops/backup.sh ops/prepare-team-accounts.sh ops/postgres/init-app-user.sh
+          scripts=(scripts/init-env.sh ops/*.sh ops/postgres/*.sh tests/deployment/verify-installation.sh)
+          for script in "${scripts[@]}"; do bash -n "$script"; done
+          shellcheck "${scripts[@]}"
           python3 -m py_compile ops/sync.py
           python3 -m unittest discover -s tests/deployment -v
       - name: Run backend integration tests against PostgreSQL
@@ -51,28 +52,5 @@ jobs:
         run: ./mvnw -B -ntp verify
       - name: Validate Docker Compose configuration
         run: docker compose --env-file .env.example config --quiet
-      - name: Build backend container
-        run: docker build --build-arg APP_VERSION="$GITHUB_SHA" -t zg-customs-backend:ci backend
-      - name: Build React and Caddy container
-        run: docker build --build-arg APP_VERSION="$GITHUB_SHA" -t zg-customs-web:ci frontend
-      - name: Start the application with a freshly initialized database
-        env:
-          APP_VERSION: ci
-          DB_PORT: '55433'
-          API_PORT: '18080'
-          WEB_HTTP_PORT: '18088'
-          WEB_HTTPS_PORT: '18443'
-        run: |
-          docker compose --project-name zg-customs-ci --env-file .env.example up -d --no-build --wait --wait-timeout 240
-          python3 -c 'import socket; socket.create_connection(("127.0.0.1", 55433), timeout=5).close()'
-          curl --fail --silent --show-error http://127.0.0.1:18080/api/service-types | python3 -c 'import json, sys; assert len(json.load(sys.stdin)) == 4'
-          python3 tests/deployment/smoke_web.py http://127.0.0.1:18088
-      - name: Clean up the disposable Compose environment
-        if: always()
-        env:
-          APP_VERSION: ci
-          DB_PORT: '55433'
-          API_PORT: '18080'
-          WEB_HTTP_PORT: '18088'
-          WEB_HTTPS_PORT: '18443'
-        run: docker compose --project-name zg-customs-ci --env-file .env.example down -v
+      - name: Verify clean installation, migrations and restore
+        run: bash tests/deployment/verify-installation.sh

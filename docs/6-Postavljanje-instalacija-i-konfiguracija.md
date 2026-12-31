@@ -29,7 +29,11 @@ Cijela aplikacija pokreće se pomoću Gita i Dockera s Composeom. Na Windowsu Do
 
 Za rad izvan containera koriste se Java 21 i uključeni Maven Wrapper za backend te Node.js 24 i `npm ci` za frontend. [Frontend vodič](frontend.md#lokalni-razvoj) opisuje Vite i automatsko osvježavanje lokalnog prikaza.
 
+[Provjera čiste instalacije](deployment.md#provjera-instalacije) opisuje prolazne kriterije za PR. Za otklanjanje problema pogledajte [dijagnostiku](deployment.md#dijagnostika).
+
 ### Konfiguracijske varijable
+
+[Pregled integracija](integrations.md) razdvaja postavke prijave i e-pošte od pripreme za Stripe.
 
 [`scripts/init-env.sh`](../scripts/init-env.sh) stvara lokalnu `.env` s nasumičnim lozinkama i odbija prepisati postojeću datoteku. [`.env.example`](../.env.example) sadrži samo ogledne lokalne vrijednosti. Privatne vrijednosti za zajednički server čuva administrator izvan repozitorija.
 

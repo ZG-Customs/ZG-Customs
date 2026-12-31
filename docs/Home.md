@@ -48,6 +48,7 @@ Dokumentacija se kontinuirano ažurira kako se aplikacija razvija.
 
 ## Operativne upute
 
+- [Čista instalacija u CI-ju](deployment.md#provjera-instalacije) · [Dijagnostika](deployment.md#dijagnostika) · [Konfiguracija integracija](integrations.md)
 - [Razvoj, objava i oporavak baze](deployment.md) · [Pristup serveru](team-access.md)
 - [Frontend i domena](frontend.md) · [Vanjska prijava](oidc.md) · [E-mail obavijesti](notifications.md)
 

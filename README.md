@@ -76,6 +76,8 @@ Za sljedeća pokretanja preskočite inicijalizaciju postojeće `.env`. Katalog r
 
 U repozitorij se ne pohranjuju lozinke, privatni SSH ključevi ni pristupni tokeni. Upute za konfiguraciju trebaju sadržavati nazive potrebnih varijabli i ogledne vrijednosti.
 
+Za održavanje pogledajte [provjeru čiste instalacije u CI-ju](docs/deployment.md#provjera-instalacije), [postavke integracija](docs/integrations.md), [probnu obnovu baze](docs/deployment.md#probna-obnova-na-lokalnom-računalu) i [dijagnostiku](docs/deployment.md#dijagnostika).
+
 ## Tehnologije
 
 Aplikacija koristi React, TypeScript, Vite, Javu 21, Spring Boot 4.1.2, PostgreSQL 18.6, Caddy i Docker Compose na Ubuntu virtualnom stroju u Azureu.

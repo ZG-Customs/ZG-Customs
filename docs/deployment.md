@@ -38,10 +38,29 @@ Lokalni frontend otvara se na `http://localhost:8088`. PostgreSQL sluša samo na
 
 Za lokalni rad na Javi pokrenite samo `docker compose up -d postgres`, unesite `DB_PASSWORD` iz svoje `.env` u konfiguraciju pokretanja IDE-a i pokrenite `ZgCustomsApplication`. JDBC URL je `jdbc:postgresql://localhost:5432/zg_customs`, korisnik `zg_customs`. Nemojte pokretati lokalni Java proces i backend container na istom portu.
 
+<a id="provjera-instalacije"></a>
+
+## Provjera čiste instalacije
+
+Otvaranje ili ažuriranje PR-a prema `main` pokreće [CI](../.github/workflows/ci.yml). U provjeri **Application tests and Docker builds** otvorite korak **Verify clean installation, migrations and restore**. Sam push na radnu granu bez PR-a ne pokreće taj workflow.
+
+[Skripta](../tests/deployment/verify-installation.sh) na svježem GitHub runneru poziva isti `init-env.sh` i `docker compose up -d --build --wait` kao u README-u. Koristi privremenu datoteku konfiguracije, nasumičan naziv projekta i oznake slika te portove 55433, 18080, 18088 i 18443 kako bi izbjegla sukob s testnom bazom i lokalnim zadanim portovima.
+
+| Provjera | Uvjet prolaza |
+| --- | --- |
+| Baza i backend | PostgreSQL prihvaća vezu, readiness vraća `UP`, a katalog sadrži četiri vrste servisa. |
+| Caddy | [HTTP test](../tests/deployment/smoke_web.py) dohvaća HTML, izgrađeni JavaScript i katalog kroz proxy. `/actuator/health` vraća 404. |
+| Flyway | Popis uspješnih verzioniranih migracija u bazi odgovara datotekama ove revizije. |
+| Oporavak | `pg_dump` i `pg_restore` završe bez greške. Redci kataloga u zasebnoj bazi `restore_check` jednaki su izvornima. |
+
+Pri izlasku skripta uklanja testne spremnike, mrežu, volumene, svoje oznake slika i privremene datoteke. Za ručno ponavljanje koristite zasebnu lokalnu kopiju repozitorija, lokalni Docker s Composeom (aktivni kontekst s Unix utičnicom), Bash, OpenSSL, Python 3 i slobodne navedene portove. Iz korijena pokrenite `bash tests/deployment/verify-installation.sh`. Taj test ne zahtijeva pristup Azureu ili stvarne ključeve. Ne pokriva javni TLS, stvarnu dostavu poruka ni provjeru produkcijskih podataka.
+
+Nakon izvođenja u zapis provjere unesite poveznicu na CI, SHA testirane revizije, datum i rezultat. Uspjeh ranijeg workflowa ne potvrđuje prolaz ovog novog koraka.
+
 ## Baza i migracije
 
 - Podaci ostaju u Docker volumeu `zg-customs_postgres_data` i nakon ponovnog stvaranja containera.
-- Inicijalizacijska skripta stvara administratorski račun `postgres` te aplikacijski račun `zg_customs` bez superuser ovlasti. Aplikacijski račun vlasnik je aplikacijske baze i može provoditi migracije.
+- PostgreSQL slika inicijalizira administratorski račun `postgres`, a `init-app-user.sh` stvara aplikacijski račun `zg_customs` bez superuser ovlasti. Aplikacijski račun vlasnik je aplikacijske baze i može provoditi migracije.
 - Flyway pri pokretanju primjenjuje SQL datoteke iz `backend/src/main/resources/db/migration`. Hibernate samo provjerava shemu (`validate`).
 - V1 stvara katalog, V2 račune, autoservise, vozila i rezervacije, a V3 red e-pošte. Za novu promjenu odaberite sljedeći slobodan broj u [direktoriju migracija](../backend/src/main/resources/db/migration). Već primijenjene migracije ostavite neizmijenjene.
 - Promjena lozinke u `.env` ne mijenja postojeću lozinku u bazi. Postojeće račune treba zasebno ažurirati; nemojte brisati volume radi promjene lozinke.
@@ -52,7 +71,7 @@ Za lokalni rad na Javi pokrenite samo `docker compose up -d postgres`, unesite `
 Svaki član koristi vlastiti SSH ključ i račun kad mu se odobri pristup. Privatni ključevi se ne dijele. Priprema osobnih računa i dodavanje ključeva opisani su u [uputama za pristup članova tima](team-access.md). Za početni administratorski račun primjer veze je:
 
 ```bash
-ssh -i ~/.ssh/id_ed25519_ivanbartol ivanbartol@<SERVER_IP>
+ssh -i ~/.ssh/id_ed25519_ivanbartol ivanbartol@zgcustoms.duckdns.org
 ```
 
 Azure mrežno pravilo mora dopuštati SSH vezu. Ako je pristup ograničen na određene javne IP adrese, nakon promjene mreže treba ažurirati dopuštene adrese. Za javnu aplikaciju koriste se HTTP/HTTPS portovi Caddyja; port baze i izravni backend ostaju dostupni samo lokalno ili tunelom.
@@ -64,7 +83,7 @@ Za pristup API-ju i bazi pokrenite na vlastitom računalu i ostavite Terminal ot
 ```bash
 ssh -N -i ~/.ssh/id_ed25519_ivanbartol \
   -L 18080:127.0.0.1:8080 -L 15432:127.0.0.1:5432 \
-  ivanbartol@<SERVER_IP>
+  ivanbartol@zgcustoms.duckdns.org
 ```
 
 Na Windows PowerShellu napišite tu naredbu u jednom retku. API je zatim dostupan na `http://localhost:18080/api/service-types`, a DBeaver se povezuje na `localhost:15432`, bazu `zg_customs` i osobni PostgreSQL račun koji administrator zasebno dodjeljuje. SSH račun sam po sebi ne daje prijavu u bazu; aplikacijska lozinka ostaje privatna na serveru. DBeaver ima i ugrađenu SSH tunnel opciju, pa zaseban terminalski tunel tada nije potreban.
@@ -136,11 +155,71 @@ Prije nadogradnje postojeće baze i u dnevnom terminu [skripta](../ops/backup.sh
 
 Redovite kopije ostaju na istom serveru. [Probna obnova od 28. 12.](5-Ispitivanje.md#provjere-nakon-m1) koristila je ručno prenesenu kopiju. Redoviti vanjski prijenos i rok čuvanja ostaju otvoreni. Kopije i zapise s osobnim podacima držite izvan repozitorija.
 
-Oporavak najprije provjerite u zasebnoj praznoj bazi: `pg_restore --exit-on-error --no-owner --no-privileges --dbname=<TEST_DB> <backup.dump>`. Ne obnavljajte preko aktivne baze bez dogovora i nove sigurnosne kopije. Vraćanje starog Docker imagea samo po sebi ne vraća migracije baze; zato automatski rollback nakon promjene sheme nije uključen.
+### Prijenos s VM-a i provjera integriteta
+
+U administratorskoj SSH sesiji pokrenite `bash "$HOME/apps/zg-customs/bin/backup.sh"` ako trebate novu kopiju. Uspjeh potvrđuje redak `Database backup created`. Ručno pokretanje piše u terminal, a cron u `logs/backup.log`. Odaberite točan naziv dovršene kopije i na VM-u izračunajte SHA-256 naredbom `sha256sum "$HOME/apps/zg-customs/backups/NAZIV.dump"` uz zamjenu naziva.
+
+Na Macu u Bashu koristite odobreni SSH pristup i provjereni ključ poslužitelja. Zamijenite naziv, adresu i putanju ključa prema [uputama za SSH](#ssh-pristup-s-maca-ili-windowsa). Za svako preuzimanje napravite zaseban privatni direktorij izvan repozitorija.
+
+```bash
+umask 077
+backup_dir="$(mktemp -d "$HOME/zg-backup.XXXXXXXX")" &&
+file='NAZIV.dump' &&
+scp -i "$HOME/.ssh/id_ed25519_ivanbartol" \
+  "ivanbartol@zgcustoms.duckdns.org:apps/zg-customs/backups/$file" "$backup_dir/" &&
+  shasum -a 256 "$backup_dir/$file"
+```
+
+Ako preuzimanje ne uspije ili se svih 64 znaka ne podudaraju s izvornim zbrojem, prekinite postupak. Sačuvajte izvornu kopiju. Podudaranje potvrđuje prijenos, a ispravnost sadržaja provjerava se obnovom.
+
+### Probna obnova na lokalnom računalu
+
+Koristite pouzdanu kopiju i lokalni Docker s preuzetom slikom `postgres:18.6-bookworm`. U istoj Bash sesiji pokrenite blok u nastavku. Privremeni PostgreSQL nema mrežni pristup ni objavljene portove. Ne pokreće se backend pa obnovljene poruke ne odlaze primateljima.
+
+```bash
+(
+  set -euo pipefail
+  test -s "$backup_dir/$file"
+  db="$(docker run --rm -d --network none \
+    -e POSTGRES_PASSWORD="$(openssl rand -hex 32)" postgres:18.6-bookworm)"
+  trap 'docker stop "$db" >/dev/null' EXIT
+  for i in {1..60}; do
+    if docker exec "$db" pg_isready -h 127.0.0.1 -U postgres >/dev/null; then break; fi
+    sleep 1
+  done
+  docker exec "$db" pg_isready -h 127.0.0.1 -U postgres
+  docker exec "$db" createdb -U postgres -T template0 restore_check
+  docker exec -i "$db" pg_restore -U postgres -d restore_check \
+    --exit-on-error --no-owner --no-privileges < "$backup_dir/$file"
+  docker exec -i "$db" psql -X -U postgres -d restore_check -v ON_ERROR_STOP=1 <<'SQL'
+SELECT version, success FROM flyway_schema_history ORDER BY installed_rank;
+SELECT count(*) AS vrste_servisa FROM service_types;
+SELECT count(*) AS korisnici FROM users;
+SELECT count(*) AS vozila FROM vehicles;
+SELECT count(*) AS rezervacije FROM bookings;
+SELECT count(*) AS vozila_bez_vlasnika
+FROM vehicles v LEFT JOIN users u ON u.id = v.owner_id WHERE u.id IS NULL;
+SELECT count(*) AS rezervacije_bez_vozila
+FROM bookings b LEFT JOIN vehicles v ON v.id = b.vehicle_id WHERE v.id IS NULL;
+SQL
+)
+```
+
+Provjerite da je obnova završila bez greške, da su očekivane migracije uspješne i da oba posljednja upita vraćaju nulu. Usporedite broj zapisa s referentnim stanjem iz vremena kopiranja. Za provjeru veza koristite testne podatke s poznatim vlasnikom, vozilom i rezervacijom. Prazne tablice ne dokazuju očuvanje veza. Zabilježite datum, SHA, verzije migracija i rezultat bez osobnih podataka. Privremena baza uklanja se po izlasku iz bloka, a preuzeta kopija ostaje u privatnom direktoriju.
+
+### Ako objava ne uspije
+
+1. Provjerite `logs/sync.log`, `state/current-sha` i, ako postoji, `state/failed-sha`. Prva oznaka opisuje posljednju uspješnu objavu. Provjerite i stvarne oznake pokrenutih spremnika jer neuspjeh može uslijediti nakon zamjene dijela sustava.
+2. Prije zahvata sačuvajte novu kopiju ako je baza dostupna i usporedite primijenjene migracije s ciljnim izdanjem. Ne brišite podatkovni volumen i ne mijenjajte Flyway povijest ručno.
+3. Za pogrešku konfiguracije vratite provjerene postavke. Za pogrešku koda pripremite ispravak ili povrat kroz pregledani PR i uspješan CI. Za ponovni pokušaj iste revizije nakon otklanjanja uzroka održavatelj može pokrenuti `deploy.sh` s njezinim punim SHA-om.
+4. Vraćanje aplikacijske slike ne poništava migracije. Ako se shema promijenila, prije povratka potvrdite kompatibilnost. Obnova na aktivnom sustavu zahtijeva zasebnu odluku tima, zaustavljanje pisanja, potvrđenu kopiju i plan prijenosa vlasništva i ovlasti. Probna obnova iznad preskače vlasnike i ovlasti.
+5. Provjerite spremnost backenda, javni katalog i zapis `state/current-sha` nakon oporavka.
+
+### Zadržavanje Docker slika
 
 Nakon uspješne objave [skripta za čišćenje slika](../ops/retain_images.py) zadržava backend i web sliku za aktivno i dva prethodna različita uspješna izdanja. Redoslijed pamti u `state/image-retention`. Dok nema tri zabilježena izdanja ne uklanja slike. Uklanja samo stare oznake projekta s punim Git SHA-om i preskače slike koje koristi bilo koji container, uključujući zaustavljene. Pogreška održavanja zapisuje se u deploy log. Na ovom namjenskom VM-u Buildx uklanja višak neiskorištenog cachea zadanog buildera s ciljem od 2 GB. Kopije baze, PostgreSQL i Docker volumei ostaju izvan tog postupka.
 
-Uz `--apply` valjana povijest atomarno se sprema prije Docker provjera, pa pogreška pri provjeri ili čišćenju ne izostavlja uspješnan release iz evidencije. Ako nedostaje neki image zadržanih izdanja, skripta navodi njegov `repo:sha` i prekida čišćenje. Docker provjere i pojedinačna brisanja imaju timeout od 60 sekundi, a čišćenje cachea 300 sekundi; greške navode fazu i egzaktnu naredbu koja nije uspjela. Pokretanje bez `--apply` ne mijenja povijest ni Docker stanje.
+Uz `--apply` valjana povijest atomarno se sprema prije Docker provjera, pa pogreška pri provjeri ili čišćenju ne izostavlja uspješno izdanje iz evidencije. Ako nedostaje neki image zadržanih izdanja, skripta navodi njegov `repo:sha` i prekida čišćenje. Docker provjere i pojedinačna brisanja imaju timeout od 60 sekundi, a čišćenje cachea 300 sekundi; greške navode fazu i egzaktnu naredbu koja nije uspjela. Pokretanje bez `--apply` ne mijenja povijest ni Docker stanje.
 
 Plan čišćenja može se pogledati na serveru bez brisanja:
 
@@ -168,7 +247,23 @@ docker stop zg-customs-test-db
 
 Pričekajte da `pg_isready` u testnom containeru potvrdi spremnost prije testova. Testovi provjeravaju čitanje podataka kroz HTTP iz stvarnog PostgreSQL-a, migraciju i jedinstvenost šifre vrste servisa, health odgovor i zabranu neimplementiranih operacija pisanja. Testovi automatizacije pokreću se iz korijena s `python3 -m unittest discover -s tests/deployment -v`.
 
-## Vanjske usluge i dijagnostika
+## Dijagnostika
+
+Lokalne naredbe izvršavajte iz korijena repozitorija. Na VM-u koristite [naredbe za aktivno izdanje](#upravljanje-i-sigurnosne-kopije) s njegovim punim SHA-om, datotekom `compose.yaml` i privatnom konfiguracijom. Prije dijeljenja rezultata uklonite osobne podatke, ključeve i tokene.
+
+| Simptom | Što provjeriti i kako nastaviti |
+| --- | --- |
+| Docker se ne pokreće | `docker info` treba prikazati poslužitelj, a `docker compose version` verziju dodatka. Ako naredba nedostaje, instalirajte Docker s Composeom. Ako nema veze s poslužiteljem, pokrenite Docker Desktop ili Docker Engine i provjerite `docker context show`. |
+| Port je zauzet | Pregledajte `docker ps` i lokalne procese. Za razvoj promijenite odgovarajući `DB_PORT`, `API_PORT`, `WEB_HTTP_PORT` ili `WEB_HTTPS_PORT` u lokalnoj `.env`. Ponovno pokrenite Compose i uskladite adresu u Viteu ili OIDC povratnu adresu. CI traži zasebne slobodne portove navedene u [provjeri instalacije](#provjera-instalacije). |
+| Backend nije spreman ili Flyway prijavljuje pogrešku | Pregledajte `docker compose ps -a` i `docker compose logs --tail=100 postgres backend`. Ako prijava u bazu ne prolazi, provjerite odgovaraju li lozinke postojećem volumenu. Kod različitog kontrolnog zbroja utvrdite koja je migracija promijenjena, vratite njezin izvorni sadržaj i izmjenu uvedite novom migracijom. |
+| Google prijava je skrivena ili se povratak prekida | Provjerite `/api/auth/provider`, profil `oidc`, izdavatelja, registrirani URL s točnim protokolom, portom i putanjom te `OIDC_SECURE_COOKIE`. Nakon promjene konfiguracije [ponovno primijenite postavke](integrations.md#primjena-promjena). |
+| E-pošta ne stiže | Provjerite radi li VM, zatim u bazi pregledajte samo broj poruka po stanju naredbom `SELECT status, count(*) FROM email_notifications GROUP BY status;`. Ako zapisa nema, provjerite poziva li poslovna radnja `enqueue`. Za `PENDING` provjerite radnika i termin pokušaja, za `FAILED` konfiguraciju ključa i pošiljatelja, a za `SENT` dostavu kod pružatelja. |
+| Promjena se ne vidi na domeni | Usporedite SHA na `main` s posljednjim uspješnim CI-jem za događaj `push` i `state/current-sha`. Dok VM radi, pričekajte sljedeću petominutnu provjeru i izgradnju. Pregledajte `logs/sync.log` i `state/failed-sha`. |
+| Stranica i SSH nisu dostupni | Najprije provjerite [raspored VM-a](#raspored-vm) i Azure Activity log. Ako VM radi, provjerite DNS zapis, mrežna pravila, spremnike i Caddy zapisnike. `KeepOnUntil` samo odgađa gašenje. |
+
+## Vanjske usluge
+
+[Objedinjene upute za integracije](integrations.md) navode obvezne postavke, primjenu promjena i status Stripea u PR-u #102.
 
 Za uključivanje vanjske prijave na poslužitelju postavite OIDC varijable u privatnom `.env` koji učitava deployment skripta. Za `OIDC_PUBLIC_URL` koristite javni HTTPS URL aplikacije i registrirajte pripadajuću callback adresu kod pružatelja. Javni katalog vrsta servisa radi i bez OIDC profila. [Upute za OIDC](oidc.md)
 
